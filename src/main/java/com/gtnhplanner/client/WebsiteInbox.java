@@ -10,6 +10,7 @@ import net.minecraft.event.HoverEvent;
 import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
+import net.minecraft.util.StatCollector;
 
 import com.gtnhplanner.GtnhPlanner;
 import com.gtnhplanner.Tags;
@@ -107,9 +108,18 @@ public final class WebsiteInbox {
         out.appendSibling(name);
         out.appendSibling(new ChatComponentText(" "));
         out.appendSibling(
-            key("[Open]", EnumChatFormatting.AQUA, "Add it to your plans and open it", "open " + p.key()));
+            key(
+                StatCollector.translateToLocal("gtnhplanner.share.chat.open"),
+                EnumChatFormatting.AQUA,
+                StatCollector.translateToLocal("gtnhplanner.share.chat.inbox_open_tip"),
+                "open " + p.key()));
         out.appendSibling(new ChatComponentText(" "));
-        out.appendSibling(key("[Not now]", EnumChatFormatting.GRAY, "Leave it", "drop " + p.key()));
+        out.appendSibling(
+            key(
+                StatCollector.translateToLocal("gtnhplanner.share.chat.not_now"),
+                EnumChatFormatting.GRAY,
+                StatCollector.translateToLocal("gtnhplanner.share.chat.inbox_later_tip"),
+                "drop " + p.key()));
         return out;
     }
 
@@ -133,7 +143,8 @@ public final class WebsiteInbox {
     @Nullable
     public static String open(@Nullable final String key) {
         final Pending p = pending;
-        if (p == null || key != null && !key.equals(p.key())) return "That plan is gone: send it again";
+        if (p == null || key != null && !key.equals(p.key()))
+            return StatCollector.translateToLocal("gtnhplanner.share.chat.inbox_gone");
         pending = null;
         final FfConverter.Result result;
         try {
@@ -142,7 +153,7 @@ public final class WebsiteInbox {
                     .code());
         } catch (final RuntimeException e) {
             GtnhPlanner.LOG.warn("Could not open the plan the website sent", e);
-            return "That plan could not be read";
+            return StatCollector.translateToLocal("gtnhplanner.share.chat.unreadable");
         }
         // On the board already, it follows the new plan by itself (as a paste does); else the planner opens on it.
         final BoardScreen open = (BoardScreen) Planner.screenOf(Minecraft.getMinecraft().currentScreen);

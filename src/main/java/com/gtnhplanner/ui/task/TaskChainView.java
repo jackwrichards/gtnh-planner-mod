@@ -8,6 +8,8 @@ import java.util.Map;
 
 import javax.annotation.Nullable;
 
+import net.minecraft.util.StatCollector;
+
 import org.lwjgl.opengl.GL11;
 
 import com.cleanroommc.modularui.api.UpOrDown;
@@ -291,7 +293,8 @@ final class TaskChainView {
         Hyb.endBatch();
         if (looseY >= 0) Hyb.text(
             layout.chains()
-                .isEmpty() ? "No task waits on another yet" : "Not linked",
+                .isEmpty() ? StatCollector.translateToLocal("gtnhplanner.ui.task.no_dependencies")
+                    : StatCollector.translateToLocal("gtnhplanner.ui.task.not_linked"),
             MARGIN,
             looseY + 3,
             TaskPanel.FAINT);
@@ -391,7 +394,7 @@ final class TaskChainView {
     /** The map's own key at its foot on the right: Fit. */
     private void drawMapKeys(final int ml, final int mw, @Nullable final Hit hover) {
         if (nodes.isEmpty()) return;
-        final String label = "Fit";
+        final String label = StatCollector.translateToLocal("gtnhplanner.ui.toolbar.fit");
         final int kw = Hyb.width(label) + 12, x = ml + mw - kw - 6, y = top + height - 16 - 6;
         final boolean hot = hover != null && hover.kind() == Kind.FIT;
         Hyb.bevel(x, y, kw, 16, hot ? Hyb.KEY_HOVER : Hyb.KEY, Hyb.KEY_HI, Hyb.KEY_LO, 0, 1);
@@ -438,7 +441,7 @@ final class TaskChainView {
         if (!layout.loose()
             .isEmpty()) {
             y = heading(
-                "Not linked",
+                StatCollector.translateToLocal("gtnhplanner.ui.task.not_linked"),
                 layout.loose()
                     .size(),
                 y);
@@ -525,11 +528,16 @@ final class TaskChainView {
                 if (t == null) yield null;
                 final Tip tip = Tip.of(t.title())
                     .sub(TaskLook.inColumn(t));
-                tip.action(Tip.Input.LEFT, h.kind() == Kind.NODE ? "Open it" : "Show it on the map");
+                tip.action(
+                    Tip.Input.LEFT,
+                    h.kind() == Kind.NODE ? StatCollector.translateToLocal("gtnhplanner.ui.feedback.open")
+                        : StatCollector.translateToLocal("gtnhplanner.ui.task.show_on_map"));
                 yield tip;
             }
-            case FOLD -> Tip.of(listShown() ? "Fold the list away" : "Show the list of tasks");
-            case FIT -> Tip.of("Show every task");
+            case FOLD -> Tip.of(
+                listShown() ? StatCollector.translateToLocal("gtnhplanner.ui.task.fold_list")
+                    : StatCollector.translateToLocal("gtnhplanner.ui.task.expand_list"));
+            case FIT -> Tip.of(StatCollector.translateToLocal("gtnhplanner.ui.task.fit_all"));
             default -> null;
         };
     }

@@ -7,6 +7,7 @@ import java.util.function.Supplier;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.StatCollector;
 
 import com.cleanroommc.modularui.api.drawable.IDrawable;
 import com.cleanroommc.modularui.api.widget.IWidget;
@@ -118,18 +119,28 @@ public final class BoardScreen extends ModularScreen {
         session.setPowerPickerOpener(openPicker);
         toolbar.key(
             0,
-            named(parts, "nonrecipe", boltKey("Non-recipe machines: generators, turbines, boilers, reactors", () -> {
-                // The key opens the picker and closes it again.
-                if (picker.isEnabled()) {
-                    com.gtnhplanner.ui.sound.Sfx.CLOSE.play();
-                    picker.setEnabled(false);
-                } else openPicker.run();
-            })),
-            Hyb.width(BOLT_LABEL) + 22,
+            named(
+                parts,
+                "nonrecipe",
+                boltKey(StatCollector.translateToLocal("gtnhplanner.ui.toolbar.non_recipe_tip"), () -> {
+                    // The key opens the picker and closes it again.
+                    if (picker.isEnabled()) {
+                        com.gtnhplanner.ui.sound.Sfx.CLOSE.play();
+                        picker.setEnabled(false);
+                    } else openPicker.run();
+                })),
+            Hyb.width(boltLabel()) + 22,
             18);
         toolbar.key(
             1,
-            named(parts, "undo", iconKey(Picture.UNDO, session::canUndo, "Undo (Ctrl+Z)", session::undo)),
+            named(
+                parts,
+                "undo",
+                iconKey(
+                    Picture.UNDO,
+                    session::canUndo,
+                    StatCollector.translateToLocal("gtnhplanner.ui.toolbar.undo_tip"),
+                    session::undo)),
             18,
             18);
         toolbar.key(
@@ -137,7 +148,11 @@ public final class BoardScreen extends ModularScreen {
             named(
                 parts,
                 "redo",
-                iconKey(Picture.REDO, session::canRedo, "Redo (Ctrl+Shift+Z or Ctrl+Y)", session::redo)),
+                iconKey(
+                    Picture.REDO,
+                    session::canRedo,
+                    StatCollector.translateToLocal("gtnhplanner.ui.toolbar.redo_tip"),
+                    session::redo)),
             18,
             18);
         toolbar.key(
@@ -148,19 +163,29 @@ public final class BoardScreen extends ModularScreen {
                 key(
                     canvas::arrangeLabel,
                     () -> true,
-                    "Auto-arrange the plan (press again to stop)",
-                    fit("Arrange"),
+                    StatCollector.translateToLocal("gtnhplanner.ui.toolbar.arrange_tip"),
+                    fit(StatCollector.translateToLocal("gtnhplanner.ui.toolbar.arrange")),
                     canvas::arrange)),
-            () -> canvas.arranging() ? fit("Arranging 100%", "Stopping") : fit("Arrange"),
-            () -> canvas.arranging() ? tight("Stopping", "100%") : tight("Arrange"));
+            () -> canvas.arranging()
+                ? fit(
+                    StatCollector.translateToLocalFormatted("gtnhplanner.ui.toolbar.arranging", "100%"),
+                    StatCollector.translateToLocal("gtnhplanner.ui.toolbar.stopping"))
+                : fit(StatCollector.translateToLocal("gtnhplanner.ui.toolbar.arrange")),
+            () -> canvas.arranging() ? tight(StatCollector.translateToLocal("gtnhplanner.ui.toolbar.stopping"), "100%")
+                : tight(StatCollector.translateToLocal("gtnhplanner.ui.toolbar.arrange")));
         toolbar.key(
             2,
             named(
                 parts,
                 "fit",
-                key(() -> "Fit", () -> true, "Zoom to fit the whole plan", fit("Fit"), canvas::frameAll)),
-            fit("Fit"),
-            tight("Fit"));
+                key(
+                    () -> StatCollector.translateToLocal("gtnhplanner.ui.toolbar.fit"),
+                    () -> true,
+                    StatCollector.translateToLocal("gtnhplanner.ui.toolbar.fit_tip"),
+                    fit(StatCollector.translateToLocal("gtnhplanner.ui.toolbar.fit")),
+                    canvas::frameAll)),
+            fit(StatCollector.translateToLocal("gtnhplanner.ui.toolbar.fit")),
+            tight(StatCollector.translateToLocal("gtnhplanner.ui.toolbar.fit")));
         toolbar.key(
             3,
             named(
@@ -169,7 +194,7 @@ public final class BoardScreen extends ModularScreen {
                 key(
                     session::rateKeyLabel,
                     () -> true,
-                    "Rate unit: per tick, second, minute or hour, or EU for the energy each item cost",
+                    StatCollector.translateToLocal("gtnhplanner.ui.toolbar.rate_tip"),
                     fit("/t", "/s", "/min", "/hr", "EU"),
                     () -> session.stepRateKey(1),
                     session::stepRateKey)),
@@ -181,24 +206,32 @@ public final class BoardScreen extends ModularScreen {
                 parts,
                 "power",
                 key(
-                    () -> session.powerKey() == BoardSession.PowerKey.EU ? "EU/t" : "Amps",
+                    () -> session.powerKey() == BoardSession.PowerKey.EU ? "EU/t"
+                        : StatCollector.translateToLocal("gtnhplanner.ui.toolbar.amps"),
                     () -> true,
-                    "Show power as EU/t, or as amps at each machine's tier",
-                    fit("EU/t", "Amps"),
+                    StatCollector.translateToLocal("gtnhplanner.ui.toolbar.power_tip"),
+                    fit("EU/t", StatCollector.translateToLocal("gtnhplanner.ui.toolbar.amps")),
                     session::togglePowerKey,
                     step -> session.togglePowerKey())),
-            fit("EU/t", "Amps"),
-            tight("EU/t", "Amps"));
+            fit("EU/t", StatCollector.translateToLocal("gtnhplanner.ui.toolbar.amps")),
+            tight("EU/t", StatCollector.translateToLocal("gtnhplanner.ui.toolbar.amps")));
         // Peak or average power is the overview's own key, on its machines' heading. At the far right, a group of its
         // own: the annotations key opens the empty board's menu under it (sticky note, box, arrow), what it adds
         // landing
         // in the middle of the view.
         toolbar.key(
             4,
-            named(parts, "annotate", iconKey(Picture.PENCIL, () -> true, "Add a sticky note, box or arrow", () -> {
-                final IWidget key = parts.get("annotate");
-                canvas.openBoardMenuAt(key.getArea().x, key.getArea().y + key.getArea().height + 2);
-            })),
+            named(
+                parts,
+                "annotate",
+                iconKey(
+                    Picture.PENCIL,
+                    () -> true,
+                    StatCollector.translateToLocal("gtnhplanner.ui.toolbar.annotate_tip"),
+                    () -> {
+                        final IWidget key = parts.get("annotate");
+                        canvas.openBoardMenuAt(key.getArea().x, key.getArea().y + key.getArea().height + 2);
+                    })),
             18,
             18);
         // As the website's bar: Plans (the library on My plans; Shared with me and Community are its shelves), then
@@ -209,15 +242,19 @@ public final class BoardScreen extends ModularScreen {
             named(
                 parts,
                 "plans",
-                pictureKey("Plans", Picture.PLANS, "Plans: your plans, the ones shared with you, and Community", () -> {
-                    if (library.open) {
-                        library.set(false);
-                        return;
-                    }
-                    library.view.showMine();
-                    library.set(true);
-                })),
-            () -> fit("Plans"),
+                pictureKey(
+                    StatCollector.translateToLocal("gtnhplanner.ui.toolbar.plans"),
+                    Picture.PLANS,
+                    StatCollector.translateToLocal("gtnhplanner.ui.toolbar.plans_tip"),
+                    () -> {
+                        if (library.open) {
+                            library.set(false);
+                            return;
+                        }
+                        library.view.showMine();
+                        library.set(true);
+                    })),
+            () -> fit(StatCollector.translateToLocal("gtnhplanner.ui.toolbar.plans")),
             () -> TopBar.PICTURE_W);
         topBar.key(
             0,
@@ -225,11 +262,11 @@ public final class BoardScreen extends ModularScreen {
                 parts,
                 "share",
                 pictureKey(
-                    "Share",
+                    StatCollector.translateToLocal("gtnhplanner.ui.toolbar.share"),
                     Picture.SHARE,
-                    "Share: invite people to edit this plan with you, or send a copy",
+                    StatCollector.translateToLocal("gtnhplanner.ui.toolbar.share_tip"),
                     () -> openShare(panel, session, canvas, parts.get("share")))),
-            () -> fit("Share"),
+            () -> fit(StatCollector.translateToLocal("gtnhplanner.ui.toolbar.share")),
             () -> TopBar.PICTURE_W);
         final ButtonWidget<?> account = named(parts, "account", accountKey(panel, session, parts));
         topBar.key(0, account, () -> accountWidth(true), () -> accountWidth(false));
@@ -241,7 +278,7 @@ public final class BoardScreen extends ModularScreen {
                 iconKey(
                     Picture.FEEDBACK,
                     () -> true,
-                    "Feedback: report a bug, share an idea, or ask for help",
+                    StatCollector.translateToLocal("gtnhplanner.ui.toolbar.feedback_tip"),
                     () -> com.gtnhplanner.ui.popup.FeedbackPanel.open(panel, session, canvas, null))),
             TopBar.PICTURE_W);
         topBar.key(
@@ -252,7 +289,7 @@ public final class BoardScreen extends ModularScreen {
                 iconKey(
                     Picture.GEAR,
                     () -> true,
-                    "Settings",
+                    StatCollector.translateToLocal("gtnhplanner.ui.settings.title"),
                     () -> com.gtnhplanner.ui.popup.SettingsPanel.open(panel))),
             TopBar.PICTURE_W);
         topBar.key(
@@ -260,7 +297,11 @@ public final class BoardScreen extends ModularScreen {
             named(
                 parts,
                 "help",
-                iconKey(Picture.HELP, () -> true, "Help: the tour, and every control", () -> openHelp(panel, parts))),
+                iconKey(
+                    Picture.HELP,
+                    () -> true,
+                    StatCollector.translateToLocal("gtnhplanner.ui.toolbar.help_tip"),
+                    () -> openHelp(panel, parts))),
             TopBar.PICTURE_W);
 
         final Flow column = Flow.column()
@@ -372,7 +413,8 @@ public final class BoardScreen extends ModularScreen {
      * face of the account.
      */
     private static int accountWidth(final boolean labelled) {
-        if (!com.gtnhplanner.library.Account.signedIn()) return labelled ? fit("Sign in") : TopBar.PICTURE_W;
+        if (!com.gtnhplanner.library.Account.signedIn())
+            return labelled ? fit(StatCollector.translateToLocal("gtnhplanner.ui.toolbar.sign_in")) : TopBar.PICTURE_W;
         return Math.max(
             18,
             com.gtnhplanner.ui.task.TaskLook
@@ -385,40 +427,49 @@ public final class BoardScreen extends ModularScreen {
      */
     private static ButtonWidget<?> accountKey(final ModularPanel panel, final BoardSession session,
         final java.util.Map<String, IWidget> parts) {
-        final ButtonWidget<?> button = key(() -> "", () -> true, "Account: sign in, or sign out", 18, () -> {
-            if (!com.gtnhplanner.library.Account.signedIn()) {
-                com.gtnhplanner.ui.library.AccountForms.signIn(panel, () -> {});
-                return;
-            }
-            final List<com.gtnhplanner.ui.popup.PickList.Entry> rows = new ArrayList<>();
-            rows.add(
-                new com.gtnhplanner.ui.popup.PickList.Entry(
-                    null,
-                    com.gtnhplanner.library.Account.username(),
-                    "",
-                    Hyb.MUTED,
-                    false,
-                    () -> {}));
-            rows.add(
-                com.gtnhplanner.ui.popup.PickList.Entry.of(
-                    "Sign out",
-                    () -> com.gtnhplanner.ui.library.AccountForms
-                        .signOut(text -> session.flash(com.gtnhplanner.data.flowchart.balancer.Severity.INFO, text))));
-            final IWidget self = parts.get("account");
-            com.gtnhplanner.ui.popup.Popup.open(
-                panel,
-                com.gtnhplanner.ui.popup.PickList.popup("gtnhplanner_account_menu", null, rows, false, 120),
-                Integer.MAX_VALUE / 2,
-                self.getArea().y + self.getArea().height + 4);
-        });
+        final ButtonWidget<?> button = key(
+            () -> "",
+            () -> true,
+            StatCollector.translateToLocal("gtnhplanner.ui.toolbar.account_tip"),
+            18,
+            () -> {
+                if (!com.gtnhplanner.library.Account.signedIn()) {
+                    com.gtnhplanner.ui.library.AccountForms.signIn(panel, () -> {});
+                    return;
+                }
+                final List<com.gtnhplanner.ui.popup.PickList.Entry> rows = new ArrayList<>();
+                rows.add(
+                    new com.gtnhplanner.ui.popup.PickList.Entry(
+                        null,
+                        com.gtnhplanner.library.Account.username(),
+                        "",
+                        Hyb.MUTED,
+                        false,
+                        () -> {}));
+                rows.add(
+                    com.gtnhplanner.ui.popup.PickList.Entry.of(
+                        StatCollector.translateToLocal("gtnhplanner.ui.toolbar.sign_out"),
+                        () -> com.gtnhplanner.ui.library.AccountForms.signOut(
+                            text -> session.flash(com.gtnhplanner.data.flowchart.balancer.Severity.INFO, text))));
+                final IWidget self = parts.get("account");
+                com.gtnhplanner.ui.popup.Popup.open(
+                    panel,
+                    com.gtnhplanner.ui.popup.PickList.popup("gtnhplanner_account_menu", null, rows, false, 120),
+                    Integer.MAX_VALUE / 2,
+                    self.getArea().y + self.getArea().height + 4);
+            });
         button.overlay((IDrawable) (ctx, x, y, w, h, theme) -> {
             final String who = com.gtnhplanner.library.Account.username();
             if (who == null) {
                 // Short of room, a small person, as the other picture keys.
-                if (w < fit("Sign in")) {
+                if (w < fit(StatCollector.translateToLocal("gtnhplanner.ui.toolbar.sign_in"))) {
                     final int[] at = Icons.centred(x, y, w, h);
                     Icons.account(at[0], at[1], 0xFF22D3EE);
-                } else Hyb.textCentered("Sign in", x + w / 2f, y + (h - 8) / 2f, 0xFF22D3EE);
+                } else Hyb.textCentered(
+                    StatCollector.translateToLocal("gtnhplanner.ui.toolbar.sign_in"),
+                    x + w / 2f,
+                    y + (h - 8) / 2f,
+                    0xFF22D3EE);
                 return;
             }
             final String id = com.gtnhplanner.library.Account.accountId();
@@ -502,26 +553,39 @@ public final class BoardScreen extends ModularScreen {
         final int slot = session.activeSlot();
         // The website's Share menu, in its words: people first, then the copies; a copy posted to Community last.
         if (session.live() != null) rows.add(
-            com.gtnhplanner.ui.popup.PickList.Entry
-                .of("Invite people...", () -> com.gtnhplanner.ui.popup.SharePanel.open(panel, session)));
+            com.gtnhplanner.ui.popup.PickList.Entry.of(
+                StatCollector.translateToLocal("gtnhplanner.ui.share.invite"),
+                () -> com.gtnhplanner.ui.popup.SharePanel.open(panel, session)));
         else rows.add(
             new com.gtnhplanner.ui.popup.PickList.Entry(
                 null,
-                "Invite people...",
-                "sign in",
+                StatCollector.translateToLocal("gtnhplanner.ui.share.invite"),
+                StatCollector.translateToLocal("gtnhplanner.ui.share.sign_in"),
                 Hyb.MUTED,
                 false,
-                () -> session
-                    .flash(com.gtnhplanner.data.flowchart.balancer.Severity.INFO, "Sign in to invite people")));
+                () -> session.flash(
+                    com.gtnhplanner.data.flowchart.balancer.Severity.INFO,
+                    StatCollector.translateToLocal("gtnhplanner.ui.share.sign_in_to_invite"))));
         rows.add(com.gtnhplanner.ui.popup.PickList.Entry.rule());
-        rows.add(com.gtnhplanner.ui.popup.PickList.Entry.of("Copy plan link", session::copyPlanLink));
-        rows.add(com.gtnhplanner.ui.popup.PickList.Entry.of("Copy plan code", () -> session.copyPlan(slot)));
-        rows.add(com.gtnhplanner.ui.popup.PickList.Entry.of("Share in game chat", () -> session.shareInChat(slot)));
-        rows.add(com.gtnhplanner.ui.popup.PickList.Entry.of("Export plan file", session::exportPlanFile));
         rows.add(
             com.gtnhplanner.ui.popup.PickList.Entry
-                .of("Screenshot...", () -> com.gtnhplanner.ui.popup.ScreenshotPanel.open(panel, session, canvas)));
-        rows.add(com.gtnhplanner.ui.popup.PickList.Entry.of("Open on website", session::openInWebsite));
+                .of(StatCollector.translateToLocal("gtnhplanner.ui.share.copy_link"), session::copyPlanLink));
+        rows.add(
+            com.gtnhplanner.ui.popup.PickList.Entry
+                .of(StatCollector.translateToLocal("gtnhplanner.ui.tabs.copy_code"), () -> session.copyPlan(slot)));
+        rows.add(
+            com.gtnhplanner.ui.popup.PickList.Entry
+                .of(StatCollector.translateToLocal("gtnhplanner.ui.share.in_chat"), () -> session.shareInChat(slot)));
+        rows.add(
+            com.gtnhplanner.ui.popup.PickList.Entry
+                .of(StatCollector.translateToLocal("gtnhplanner.ui.share.export_file"), session::exportPlanFile));
+        rows.add(
+            com.gtnhplanner.ui.popup.PickList.Entry.of(
+                StatCollector.translateToLocal("gtnhplanner.ui.share.screenshot"),
+                () -> com.gtnhplanner.ui.popup.ScreenshotPanel.open(panel, session, canvas)));
+        rows.add(
+            com.gtnhplanner.ui.popup.PickList.Entry
+                .of(StatCollector.translateToLocal("gtnhplanner.ui.share.open_website"), session::openInWebsite));
         for (final com.gtnhplanner.ui.popup.PickList.Entry post : com.gtnhplanner.ui.library.AccountForms
             .shareRows(panel, session, session.graph()))
             rows.add(com.gtnhplanner.ui.popup.PickList.Entry.of(post.label(), post.action()));
@@ -538,15 +602,15 @@ public final class BoardScreen extends ModularScreen {
         rows.add(
             new com.gtnhplanner.ui.popup.PickList.Entry(
                 null,
-                "Take the tour",
-                "3 minutes",
+                StatCollector.translateToLocal("gtnhplanner.ui.help.take_tour"),
+                StatCollector.translateToLocal("gtnhplanner.ui.help.tour_duration"),
                 Hyb.INK,
                 false,
                 com.gtnhplanner.ui.tutorial.Tutorial::start));
         rows.add(
             new com.gtnhplanner.ui.popup.PickList.Entry(
                 null,
-                "Controls and shortcuts",
+                StatCollector.translateToLocal("gtnhplanner.ui.help.controls_title"),
                 "",
                 Hyb.INK,
                 false,
@@ -627,26 +691,52 @@ public final class BoardScreen extends ModularScreen {
     /** Every gesture on the board, in one list. */
     private static void showHelp(final ModularPanel panel) {
         final List<com.gtnhplanner.ui.popup.PickList.Entry> rows = new ArrayList<>();
-        final String[][] tips = { { "R or U over an item", "Show its recipes or uses in NEI; + adds a recipe" },
-            { "Drag an item out of NEI", "Click the board to add a drawer for it" },
-            { "Click an item in NEI's list", "Its recipes (left-click) or uses (right-click)" },
-            { "Click a port", "Its recipes (left) or uses (right) in NEI; adding one wires it to the port" },
-            { "Drag a port", "Drop on a card to wire it, or on empty board to add a drawer" },
-            { "Right-click a wire", "Add a drawer on it, or delete it" }, { "Middle-click a rate", "Clear the rate" },
-            { "Right-click empty board", "Add a sticky note, a box or an arrow" },
-            { "Click a sticky note", "Write on it (Esc or a click elsewhere when done); drag it anywhere to move it" },
-            { "Click a card or drawer", "Select it (Shift-click adds to the selection)" },
-            { "Drag the board", "Pan (Shift-drag selects a box)" }, { "Drag a selected card", "Move the selection" },
-            { "Ctrl+A", "Select everything" }, { "Delete", "Delete the selection (Esc deselects)" },
-            { "Wheel", PlannerSettings.scrollChangesValues() ? "Zoom; over a value, change it" : "Zoom" },
-            { "WASD or arrows", "Pan (+/- or Page Up/Down zoom)" },
-            { "Ctrl+C, Ctrl+X, Ctrl+V", "Copy, cut, paste the selection and its wires" },
-            { "Ctrl+Z, Ctrl+Shift+Z", "Undo, redo" },
-            { "Double-click an overview row", "Show the cards that make or use it" } };
+        final String[][] tips = {
+            { StatCollector.translateToLocal("gtnhplanner.ui.help.recipe_keys"),
+                StatCollector.translateToLocal("gtnhplanner.ui.help.recipe_keys_hint") },
+            { StatCollector.translateToLocal("gtnhplanner.ui.help.drag_nei"),
+                StatCollector.translateToLocal("gtnhplanner.ui.help.drag_nei_hint") },
+            { StatCollector.translateToLocal("gtnhplanner.ui.help.click_nei"),
+                StatCollector.translateToLocal("gtnhplanner.ui.help.click_nei_hint") },
+            { StatCollector.translateToLocal("gtnhplanner.ui.help.click_port"),
+                StatCollector.translateToLocal("gtnhplanner.ui.help.click_port_hint") },
+            { StatCollector.translateToLocal("gtnhplanner.ui.help.drag_port"),
+                StatCollector.translateToLocal("gtnhplanner.ui.help.drag_port_hint") },
+            { StatCollector.translateToLocal("gtnhplanner.ui.help.right_click_wire"),
+                StatCollector.translateToLocal("gtnhplanner.ui.help.right_click_wire_hint") },
+            { StatCollector.translateToLocal("gtnhplanner.ui.help.middle_click_rate"),
+                StatCollector.translateToLocal("gtnhplanner.ui.help.middle_click_rate_hint") },
+            { StatCollector.translateToLocal("gtnhplanner.ui.help.right_click_board"),
+                StatCollector.translateToLocal("gtnhplanner.ui.help.right_click_board_hint") },
+            { StatCollector.translateToLocal("gtnhplanner.ui.help.click_note"),
+                StatCollector.translateToLocal("gtnhplanner.ui.help.click_note_hint") },
+            { StatCollector.translateToLocal("gtnhplanner.ui.help.click_card"),
+                StatCollector.translateToLocal("gtnhplanner.ui.help.click_card_hint") },
+            { StatCollector.translateToLocal("gtnhplanner.ui.help.drag_board"),
+                StatCollector.translateToLocal("gtnhplanner.ui.help.drag_board_hint") },
+            { StatCollector.translateToLocal("gtnhplanner.ui.help.drag_card"),
+                StatCollector.translateToLocal("gtnhplanner.ui.help.drag_card_hint") },
+            { "Ctrl+A", StatCollector.translateToLocal("gtnhplanner.ui.help.select_all") },
+            { "Delete", StatCollector.translateToLocal("gtnhplanner.ui.help.delete_selection") },
+            { StatCollector.translateToLocal("gtnhplanner.ui.help.wheel"),
+                PlannerSettings.scrollChangesValues()
+                    ? StatCollector.translateToLocal("gtnhplanner.ui.help.wheel_adjust")
+                    : StatCollector.translateToLocal("gtnhplanner.ui.help.wheel_zoom") },
+            { StatCollector.translateToLocal("gtnhplanner.ui.help.pan"),
+                StatCollector.translateToLocal("gtnhplanner.ui.help.pan_hint") },
+            { "Ctrl+C, Ctrl+X, Ctrl+V", StatCollector.translateToLocal("gtnhplanner.ui.help.clipboard") },
+            { "Ctrl+Z, Ctrl+Shift+Z", StatCollector.translateToLocal("gtnhplanner.ui.help.undo_redo") },
+            { StatCollector.translateToLocal("gtnhplanner.ui.help.overview"),
+                StatCollector.translateToLocal("gtnhplanner.ui.help.overview_hint") } };
         for (final String[] tip : tips)
             rows.add(new com.gtnhplanner.ui.popup.PickList.Entry(null, tip[0], tip[1], Hyb.INK, false, () -> {}));
-        com.cleanroommc.modularui.screen.ModularPanel p = com.gtnhplanner.ui.popup.PickList
-            .popup("gtnhplanner_help", "HOW THE BOARD WORKS", rows, false, 300, rows.size());
+        com.cleanroommc.modularui.screen.ModularPanel p = com.gtnhplanner.ui.popup.PickList.popup(
+            "gtnhplanner_help",
+            StatCollector.translateToLocal("gtnhplanner.ui.help.title"),
+            rows,
+            false,
+            300,
+            rows.size());
         com.gtnhplanner.ui.popup.Popup.open(panel, (com.gtnhplanner.ui.popup.Popup) p, 300, 24);
     }
 
@@ -728,21 +818,23 @@ public final class BoardScreen extends ModularScreen {
     }
 
     /** The non-recipe machines key's name, beside its bolt while the bar has room for it. */
-    private static final String BOLT_LABEL = "Non-recipe";
+    private static String boltLabel() {
+        return StatCollector.translateToLocal("gtnhplanner.ui.toolbar.non_recipe");
+    }
 
     /**
      * The non-recipe machines key: the power wing's amber bolt, then its name; the bolt alone when the bar is tight
      * (its tip names it).
      */
     private static ButtonWidget<?> boltKey(final String tooltip, final Runnable action) {
-        final ButtonWidget<?> button = key(() -> "", () -> true, tooltip, Hyb.width(BOLT_LABEL) + 22, action);
+        final ButtonWidget<?> button = key(() -> "", () -> true, tooltip, Hyb.width(boltLabel()) + 22, action);
         button.overlay((IDrawable) (ctx, x, y, w, h, theme) -> {
-            if (w < Hyb.width(BOLT_LABEL) + 22) {
+            if (w < Hyb.width(boltLabel()) + 22) {
                 PowerPicker.bolt(x + (w - 7) / 2, y + (h - 12) / 2, 0xFFFCD34D);
                 return;
             }
             PowerPicker.bolt(x + 6, y + (h - 12) / 2, 0xFFFCD34D);
-            Hyb.text(BOLT_LABEL, x + 16, y + (h - 8) / 2f, Hyb.INK);
+            Hyb.text(boltLabel(), x + 16, y + (h - 8) / 2f, Hyb.INK);
         });
         return button;
     }
@@ -1098,15 +1190,16 @@ public final class BoardScreen extends ModularScreen {
     private void drawLinkBanner() {
         final com.gtnhplanner.ui.world.LinkTarget.Block b = com.gtnhplanner.ui.world.LinkTarget.target();
         if (b == null) return;
-        final String what = "Place a card at " + b.x()
-            + ", "
-            + b.y()
-            + ", "
-            + b.z()
-            + (b.item() == null ? ""
-                : ", in front of the " + b.item()
+        final String what = b.item() == null
+            ? StatCollector.translateToLocalFormatted("gtnhplanner.ui.board.place_xyz", b.x(), b.y(), b.z())
+            : StatCollector.translateToLocalFormatted(
+                "gtnhplanner.ui.board.place_xyz_item",
+                b.x(),
+                b.y(),
+                b.z(),
+                b.item()
                     .getDisplayName());
-        final String how = "Click a card, in this plan or another (tabs, Plans). Esc cancels.";
+        final String how = StatCollector.translateToLocal("gtnhplanner.ui.board.pick_link_tip");
         final String note = com.gtnhplanner.ui.world.LinkTarget.note();
         final int w = Math.max(Math.max(Hyb.width(what) + 24, Hyb.width(how) + 24), Hyb.width(note) + 24) + 8;
         final int h = note.isEmpty() ? 30 : 41;
@@ -1174,20 +1267,20 @@ public final class BoardScreen extends ModularScreen {
         } else if (hovered instanceof final RailHandle handle) {
             tip = handle.tip();
         } else if (hovered instanceof final SelectionBar bar) {
-            tip = bar.overGroupKey() ? Tip.of("Group these")
-                .muted("A frame round the selection. Drag things in and out of it.")
+            tip = bar.overGroupKey() ? Tip.of(StatCollector.translateToLocal("gtnhplanner.ui.board.group_selection"))
+                .muted(StatCollector.translateToLocal("gtnhplanner.ui.board.group_selection_tip"))
                 .action(Tip.Input.KEY, "Ctrl+G")
-                : Tip.of("Combine into one shared machine")
-                    .muted("The selected recipes run on one machine and share its settings.");
+                : Tip.of(StatCollector.translateToLocal("gtnhplanner.ui.board.share_machine"))
+                    .muted(StatCollector.translateToLocal("gtnhplanner.ui.board.share_machine_tip"));
         } else if (hovered instanceof final PortSlot slot) {
             tip = portTip(slot);
         } else if (hovered instanceof final com.gtnhplanner.ui.card.SocketSlot socket) {
-            tip = socket.supply ? Tip.of("Supply any")
-                .muted("Supply side: wire a machine input (or a drawer) here, and this card supplies it at the rate you set.")
-                .action(Tip.Input.LEFT, "Drag to a machine's input")
-                : Tip.of("Drain any")
-                    .muted("Request side: wire a machine output (or a drawer) here, and this card drains it at the rate you set.")
-                    .action(Tip.Input.LEFT, "Drag to a machine's output");
+            tip = socket.supply ? Tip.of(StatCollector.translateToLocal("gtnhplanner.ui.board.supply_any"))
+                .muted(StatCollector.translateToLocal("gtnhplanner.ui.board.supply_any_tip"))
+                .action(Tip.Input.LEFT, StatCollector.translateToLocal("gtnhplanner.ui.board.drag_to_input"))
+                : Tip.of(StatCollector.translateToLocal("gtnhplanner.ui.board.drain_any"))
+                    .muted(StatCollector.translateToLocal("gtnhplanner.ui.board.drain_any_tip"))
+                    .action(Tip.Input.LEFT, StatCollector.translateToLocal("gtnhplanner.ui.board.drag_to_output"));
         } else if (hovered instanceof final IWidget w && KEY_TIPS.containsKey(w)) {
             tip = Tip.ofLines(java.util.Arrays.asList(KEY_TIPS.get(w).split("\n")));
         } else {
@@ -1216,17 +1309,23 @@ public final class BoardScreen extends ModularScreen {
             session,
             found,
             found.bearers()
-                .size() > 1 ? "Choose who takes it" : null,
+                .size() > 1 ? StatCollector.translateToLocal("gtnhplanner.ui.board.choose_bearer") : null,
             found.bearers()
                 .size() > 1);
-        final Tip tip = Tip.of((view.output() ? "Forced output: " : "Forced input: ") + view.name())
+        final Tip tip = Tip
+            .of(
+                view.output()
+                    ? StatCollector.translateToLocalFormatted("gtnhplanner.ui.board.forced_output_named", view.name())
+                    : StatCollector.translateToLocalFormatted("gtnhplanner.ui.board.forced_input_named", view.name()))
             .row(
-                view.output() ? "Ships out here" : "Comes in here",
+                view.output() ? StatCollector.translateToLocal("gtnhplanner.ui.board.ship_here")
+                    : StatCollector.translateToLocal("gtnhplanner.ui.board.receive_here"),
                 Fmt.rate(view.extra(), session.rateUnit(), view.isFluid()));
         if (found == null || found.bearers()
             .size() < 2)
-            return tip
-                .muted(view.output() ? "Only this machine can ship it out." : "Only this machine can take it in.");
+            return tip.muted(
+                view.output() ? StatCollector.translateToLocal("gtnhplanner.ui.board.ship_only")
+                    : StatCollector.translateToLocal("gtnhplanner.ui.board.receive_only"));
         final StringBuilder others = new StringBuilder();
         for (final BoardSession.SpareBearer b : found.bearers()) {
             if (b == here) continue;
@@ -1235,9 +1334,12 @@ public final class BoardScreen extends ModularScreen {
                 .append(" at ")
                 .append(b.machine());
         }
-        return tip.muted((view.output() ? "Could also ship out as " : "Could also come in as ") + others + ".")
-            .action(Tip.Input.LEFT, "Choose who takes it")
-            .action(Tip.Input.DRAG, "Hand it to another card");
+        return tip
+            .muted(
+                view.output() ? StatCollector.translateToLocalFormatted("gtnhplanner.ui.board.other_outputs", others)
+                    : StatCollector.translateToLocalFormatted("gtnhplanner.ui.board.other_inputs", others))
+            .action(Tip.Input.LEFT, StatCollector.translateToLocal("gtnhplanner.ui.board.choose_bearer"))
+            .action(Tip.Input.DRAG, StatCollector.translateToLocal("gtnhplanner.ui.board.move_to_card"));
     }
 
     /** A port: what it is, its rate, NEI's own lines about the stack, and what the mouse and keys do with it. */
@@ -1249,31 +1351,45 @@ public final class BoardScreen extends ModularScreen {
         final CardModel giver = session.model(slot.node());
         if (giver != null && com.gtnhplanner.data.provider.FreeInputs.isFree(giver.node, view.output(), view.index()))
             return Tip.of(view.name())
-                .sub("Free input")
-                .muted("Never used up. Nothing to supply.");
+                .sub(StatCollector.translateToLocal("gtnhplanner.ui.board.free_input"))
+                .muted(StatCollector.translateToLocal("gtnhplanner.ui.board.free_input_tip"));
         if (slot.overKey()) {
             final CardModel model = session.model(slot.node());
             final boolean set = model != null && session.portTarget(model.node, view.output(), view.index()) != null;
-            return Tip.of(set ? "Exactly" : "Any")
+            return Tip
+                .of(
+                    set ? StatCollector.translateToLocal("gtnhplanner.ui.card.rule_exact")
+                        : StatCollector.translateToLocal("gtnhplanner.ui.card.rule_any"))
                 .muted(
-                    set ? "Set: the machine runs so this " + (view.output() ? "output gives" : "input takes")
-                        + " exactly its rate."
-                        : "The plan decides this " + (view.output() ? "output's" : "input's") + " rate.")
-                .action(Tip.Input.LEFT, set ? "Let the plan decide" : "Set it to what it is now");
+                    set ? (view.output() ? StatCollector.translateToLocal("gtnhplanner.ui.board.exact_output")
+                        : StatCollector.translateToLocal("gtnhplanner.ui.board.exact_input"))
+                        : StatCollector.translateToLocal("gtnhplanner.ui.overview.auto_rate"))
+                .action(
+                    Tip.Input.LEFT,
+                    set ? StatCollector.translateToLocal("gtnhplanner.ui.card.let_plan_decide")
+                        : StatCollector.translateToLocal("gtnhplanner.ui.board.keep_current"));
         }
         if (slot.overRate()) {
             final CardModel model = session.model(slot.node());
             final Double set = model == null ? null : session.portTarget(model.node, view.output(), view.index());
             return Tip.of(view.name())
-                .sub(set != null ? "Rate set" : "Rate: the plan decides")
-                .row(view.output() ? "Gives" : "Takes", Fmt.rate(view.perSecond(), session.rateUnit(), view.isFluid()))
+                .sub(
+                    set != null ? StatCollector.translateToLocal("gtnhplanner.ui.board.rate_set")
+                        : StatCollector.translateToLocal("gtnhplanner.ui.overview.auto_rate"))
+                .row(
+                    view.output() ? StatCollector.translateToLocal("gtnhplanner.ui.board.gives")
+                        : StatCollector.translateToLocal("gtnhplanner.ui.drawer.takes"),
+                    Fmt.rate(view.perSecond(), session.rateUnit(), view.isFluid()))
                 .muted(
-                    "Set it and the machine runs so this " + (view.output() ? "output gives" : "input takes")
-                        + " exactly that.")
-                .action(Tip.Input.LEFT, set != null ? "Change its rate" : "Set its rate")
+                    view.output() ? StatCollector.translateToLocal("gtnhplanner.ui.board.set_output")
+                        : StatCollector.translateToLocal("gtnhplanner.ui.board.set_input"))
+                .action(
+                    Tip.Input.LEFT,
+                    set != null ? StatCollector.translateToLocal("gtnhplanner.ui.board.change_rate")
+                        : StatCollector.translateToLocal("gtnhplanner.ui.board.set_rate"))
                 .action(Tip.Input.WHEEL, "+1, Ctrl 10, Shift 100")
-                .action(Tip.Input.MIDDLE, "Clear")
-                .action(Tip.Input.DRAG, "Connect");
+                .action(Tip.Input.MIDDLE, StatCollector.translateToLocal("gtnhplanner.ui.ui_actions.clear"))
+                .action(Tip.Input.DRAG, StatCollector.translateToLocal("gtnhplanner.ui.ui_actions.connect"));
         }
         // Unwired and running: a forced input or output, told as the overview's are.
         if (RecipeCard.isOpen(view)) {
@@ -1283,15 +1399,24 @@ public final class BoardScreen extends ModularScreen {
         final ItemStack stack = slot.stack();
         final boolean chanced = view.output() && view.chance() < 0.9999f;
         final Tip tip = Tip.of(view.name())
-            .sub(view.output() ? "Output" : "Input")
+            .sub(
+                view.output() ? StatCollector.translateToLocal("gtnhplanner.ui.board.port_output")
+                    : StatCollector.translateToLocal("gtnhplanner.ui.board.port_input"))
             .row(
-                view.output() ? chanced ? "Average output" : "Produced" : "Consumed",
+                view.output()
+                    ? chanced ? StatCollector.translateToLocal("gtnhplanner.ui.board.average_output")
+                        : StatCollector.translateToLocal("gtnhplanner.ui.board.produced")
+                    : StatCollector.translateToLocal("gtnhplanner.ui.board.consumed"),
                 Fmt.rate(view.perSecond(), session.rateUnit(), view.isFluid()));
-        if (chanced) tip.row("Chance", Fmt.compact(view.chance() * 100) + "%");
+        if (chanced) tip
+            .row(StatCollector.translateToLocal("gtnhplanner.ui.board.chance"), Fmt.compact(view.chance() * 100) + "%");
         // What each one cost the machine in EU, the rate key's EU reading: said here whatever the key is on.
         final CardModel owner = session.model(slot.node());
         final double each = owner == null ? Double.NaN : session.euEach(owner, view);
-        if (!Double.isNaN(each)) tip.row("Energy", Fmt.brief(each) + Fmt.euEachSuffix(view.isFluid()), Hyb.ENERGY);
+        if (!Double.isNaN(each)) tip.row(
+            StatCollector.translateToLocal("gtnhplanner.ui.board.energy"),
+            Fmt.brief(each) + Fmt.euEachSuffix(view.isFluid()),
+            Hyb.ENERGY);
         if (stack != null) {
             // NEI's lines past the name: a formula, a material's notes, the mod. A few at most.
             final List<String> nei = GuiContainerManager.itemDisplayNameMultiline(stack, null, true);
@@ -1305,13 +1430,16 @@ public final class BoardScreen extends ModularScreen {
         final com.gtnhplanner.data.flowchart.Node node = slot.hasChoices() ? session.graph().nodes.get(slot.node())
             : null;
         if (node != null) tip.muted(
-            "Takes any of " + node.inputs.get(slot.index)
-                .getAlternatives()
-                .size() + " items.");
-        tip.action(Tip.Input.LEFT, "Recipes: what makes it")
-            .action(Tip.Input.RIGHT, "Uses: what uses it");
-        if (node != null) tip.action(Tip.Input.WHEEL, "Change item");
-        return tip.action(Tip.Input.DRAG, "Connect")
+            StatCollector.translateToLocalFormatted(
+                "gtnhplanner.ui.board.alternatives",
+                node.inputs.get(slot.index)
+                    .getAlternatives()
+                    .size()));
+        tip.action(Tip.Input.LEFT, StatCollector.translateToLocal("gtnhplanner.ui.board.recipes"))
+            .action(Tip.Input.RIGHT, StatCollector.translateToLocal("gtnhplanner.ui.board.uses"));
+        if (node != null)
+            tip.action(Tip.Input.WHEEL, StatCollector.translateToLocal("gtnhplanner.ui.board.change_item"));
+        return tip.action(Tip.Input.DRAG, StatCollector.translateToLocal("gtnhplanner.ui.ui_actions.connect"))
             .action(Tip.Input.KEY, "R, U");
     }
 }

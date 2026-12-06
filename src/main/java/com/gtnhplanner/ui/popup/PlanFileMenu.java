@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.util.StatCollector;
 
 import com.cleanroommc.modularui.screen.ModularPanel;
 import com.gtnhplanner.GtnhPlanner;
@@ -43,7 +44,7 @@ public final class PlanFileMenu {
         final List<PlanFiles.Found> found = PlanFiles.list(MOST, exports(), screenshots());
         if (found.isEmpty()) {
             Sfx.DENY.play();
-            session.flash(Severity.INFO, "No plan files yet. Export a plan or save a screenshot of one");
+            session.flash(Severity.INFO, StatCollector.translateToLocal("gtnhplanner.ui.plan_file.empty"));
             return;
         }
         final List<PickList.Entry> rows = new ArrayList<>();
@@ -59,7 +60,12 @@ public final class PlanFileMenu {
                 () -> openFile(session, f.file())));
         Popup.open(
             panel,
-            PickList.popup("gtnhplanner_plan_files", "Open plan file", rows, false, 200),
+            PickList.popup(
+                "gtnhplanner_plan_files",
+                StatCollector.translateToLocal("gtnhplanner.ui.plan_file.open"),
+                rows,
+                false,
+                200),
             screenX,
             screenY);
     }
@@ -82,12 +88,14 @@ public final class PlanFileMenu {
                         .summary());
             Sfx.SWEEP.play();
         } catch (final IOException | FfImportException e) {
-            session
-                .flash(Severity.WARN, e.getMessage() == null ? "That plan file could not be opened" : e.getMessage());
+            session.flash(
+                Severity.WARN,
+                e.getMessage() == null ? StatCollector.translateToLocal("gtnhplanner.ui.plan_file.unreadable")
+                    : e.getMessage());
             Sfx.DENY.play();
         } catch (final RuntimeException e) {
             GtnhPlanner.LOG.warn("Could not open the plan file {}", file, e);
-            session.flash(Severity.WARN, "That plan file could not be opened");
+            session.flash(Severity.WARN, StatCollector.translateToLocal("gtnhplanner.ui.plan_file.unreadable"));
             Sfx.DENY.play();
         }
     }

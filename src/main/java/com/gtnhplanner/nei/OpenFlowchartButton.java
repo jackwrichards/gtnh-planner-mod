@@ -9,6 +9,7 @@ import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.inventory.GuiInventory;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.StatCollector;
 
 import org.lwjgl.opengl.GL11;
 
@@ -88,6 +89,6 @@ public class OpenFlowchartButton extends Button {
     @Override
     public void addTooltips(final List<String> tooltip) {
         tooltip.add("GTNH Planner");
-        tooltip.add("§7Click: open the planner, or close it");
+        tooltip.add("§7" + StatCollector.translateToLocal("gtnhplanner.nei.toggle_tooltip"));
     }
 }

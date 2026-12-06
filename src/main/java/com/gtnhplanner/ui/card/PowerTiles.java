@@ -2,9 +2,12 @@ package com.gtnhplanner.ui.card;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import javax.annotation.Nullable;
+
+import net.minecraft.util.StatCollector;
 
 import com.gtnhplanner.power.PowerModel;
 import com.gtnhplanner.power.PowerSetting;
@@ -63,17 +66,25 @@ public final class PowerTiles {
         return switch (setting) {
             case PowerSetting.Select s -> {
                 final PowerSetting.Option option = s.option(s.value(raw));
-                yield option == null ? s.value(raw) : option.label();
+                yield option == null ? s.value(raw) : localLabel(option.label());
             }
-            case PowerSetting.Toggle t -> t.value(raw) ? "On" : "Off";
+            case PowerSetting.Toggle t -> StatCollector.translateToLocal(t.value(raw) ? "gtnhplanner.ui.settings.on" : "gtnhplanner.ui.settings.off");
             case PowerSetting.Number n -> Helpers.number(n.value(raw));
         };
     }
 
     /** A setting's caption: its label, with its unit for a number. */
     public static String caption(final PowerSetting setting) {
-        return setting instanceof final PowerSetting.Number n && n.unit() != null ? setting.label() + " (" + n.unit()
-            + ")" : setting.label();
+        return setting instanceof final PowerSetting.Number n && n.unit() != null ? localLabel(setting.label()) + " (" + n.unit()
+            + ")" : localLabel(setting.label());
+    }
+
+    static String localLabel(final String label) {
+        final String key = "gtnhplanner.ui.power_label." + label.toLowerCase(Locale.ROOT)
+            .replaceAll("[^a-z0-9]+", "_")
+            .replaceAll("^_|_$", "");
+        final String translated = StatCollector.translateToLocal(key);
+        return translated.equals(key) ? label : translated;
     }
 
     /** Whether a setting means anything at the others' values: grayed out when not. */

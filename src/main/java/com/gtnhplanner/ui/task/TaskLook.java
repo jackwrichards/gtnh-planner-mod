@@ -9,6 +9,8 @@ import java.util.Locale;
 
 import javax.annotation.Nullable;
 
+import net.minecraft.util.StatCollector;
+
 import com.gtnhplanner.cloud.net.LiveClient;
 import com.gtnhplanner.cloud.session.CloudSession;
 import com.gtnhplanner.cloud.session.LiveDoc;
@@ -29,10 +31,10 @@ public final class TaskLook {
     /** A column's name. */
     public static String name(final Tasks.Status s) {
         return switch (s) {
-            case TODO -> "To do";
-            case DOING -> "Doing";
-            case BLOCKED -> "Blocked";
-            case DONE -> "Done";
+            case TODO -> StatCollector.translateToLocal("gtnhplanner.ui.task.status_todo");
+            case DOING -> StatCollector.translateToLocal("gtnhplanner.ui.task.status_doing");
+            case BLOCKED -> StatCollector.translateToLocal("gtnhplanner.ui.task.status_blocked");
+            case DONE -> StatCollector.translateToLocal("gtnhplanner.ui.task.status_done");
         };
     }
 
@@ -91,9 +93,9 @@ public final class TaskLook {
     /** A priority's name. */
     public static String priorityName(final String p) {
         return switch (p) {
-            case Tasks.HIGH -> "High";
-            case Tasks.LOW -> "Low";
-            default -> "Medium";
+            case Tasks.HIGH -> StatCollector.translateToLocal("gtnhplanner.ui.task.priority_high");
+            case Tasks.LOW -> StatCollector.translateToLocal("gtnhplanner.ui.task.priority_low");
+            default -> StatCollector.translateToLocal("gtnhplanner.ui.task.priority_medium");
         };
     }
 

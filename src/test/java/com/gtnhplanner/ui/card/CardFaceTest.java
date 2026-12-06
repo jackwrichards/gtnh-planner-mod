@@ -11,12 +11,14 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.function.ToIntFunction;
 
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import com.gtnhplanner.data.flowchart.PinRule;
 import com.gtnhplanner.data.flowchart.balancer.PortRef;
 import com.gtnhplanner.data.flowchart.balancer.UpToReadout;
 import com.gtnhplanner.data.flowchart.balancer.UpToReason;
+import com.gtnhplanner.ui.TestLanguage;
 
 /**
  * What a card says about its machine count (docs/design/up-to.md, the website's clean-model tests): what runs and what
@@ -33,6 +35,11 @@ class CardFaceTest {
     private static final Map<PortRef, String> NAMES = Map.of(OXYGEN, "Oxygen", WATER, "Water", ACID, "Sulfuric Acid");
     private static final Function<PortRef, String> PORTS = NAMES::get;
     private static final Function<UUID, String> CARDS = id -> id.equals(OTHER) ? "Electrolyzer" : null;
+
+    @BeforeAll
+    static void loadEnglish() throws Exception {
+        TestLanguage.loadEnglish();
+    }
 
     private static UpToReadout readout(final double capacity, final double reached, final UpToReason reason,
         final PortRef port, final Double wants) {

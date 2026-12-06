@@ -1,5 +1,7 @@
 package com.gtnhplanner.ui.popup;
 
+import net.minecraft.util.StatCollector;
+
 import com.cleanroommc.modularui.api.widget.Interactable;
 import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.screen.viewport.ModularGuiContext;
@@ -17,7 +19,8 @@ import com.gtnhplanner.ui.theme.Hyb;
 public final class IncomingOffer extends Widget<IncomingOffer> implements Interactable {
 
     private static final int W = 280, H = 70, PAD = 10, KEY_H = 18;
-    private static final String OPEN = "Open", LATER = "Not now";
+    private final String openLabel = StatCollector.translateToLocal("gtnhplanner.ui.settings.open"),
+        laterLabel = StatCollector.translateToLocal("gtnhplanner.ui.actions.not_now");
 
     private final WebsiteInbox.Pending pending;
 
@@ -50,12 +53,12 @@ public final class IncomingOffer extends Widget<IncomingOffer> implements Intera
     }
 
     private int[] openRect() {
-        final int w = Hyb.width(OPEN) + 24;
+        final int w = Hyb.width(openLabel) + 24;
         return new int[] { W - PAD - w, H - PAD - KEY_H, w, KEY_H };
     }
 
     private int[] laterRect() {
-        final int w = Hyb.width(LATER) + 16;
+        final int w = Hyb.width(laterLabel) + 16;
         return new int[] { openRect()[0] - 6 - w, H - PAD - KEY_H, w, KEY_H };
     }
 
@@ -67,7 +70,11 @@ public final class IncomingOffer extends Widget<IncomingOffer> implements Intera
     public void draw(final ModularGuiContext context, final WidgetThemeEntry<?> widgetTheme) {
         final int mx = isHovering() ? getContext().getAbsMouseX() - getArea().x : -1,
             my = isHovering() ? getContext().getAbsMouseY() - getArea().y : -1;
-        Hyb.text(Hyb.fit("Open the plan from the website?", W - 2 * PAD), PAD, PAD, Hyb.INK);
+        Hyb.text(
+            Hyb.fit(StatCollector.translateToLocal("gtnhplanner.ui.incoming.open"), W - 2 * PAD),
+            PAD,
+            PAD,
+            Hyb.INK);
         Hyb.text(
             Hyb.fit(
                 pending.arrival()
@@ -88,11 +95,11 @@ public final class IncomingOffer extends Widget<IncomingOffer> implements Intera
             Hyb.KEY_LO,
             0,
             1);
-        Hyb.textCentered(LATER, later[0] + later[2] / 2f, later[1] + 5, Hyb.INK);
+        Hyb.textCentered(laterLabel, later[0] + later[2] / 2f, later[1] + 5, Hyb.INK);
         Hyb.rect(open[0], open[1], open[2], open[3], openHot ? 0xFF38E1F5 : 0xFF22D3EE);
         Hyb.rect(open[0], open[1], open[2], 1, 0x66FFFFFF);
         com.cleanroommc.modularui.drawable.GuiDraw
-            .drawText(OPEN, open[0] + (open[2] - Hyb.width(OPEN)) / 2f, open[1] + 5, 1f, 0xFF0B1A1E, false);
+            .drawText(openLabel, open[0] + (open[2] - Hyb.width(openLabel)) / 2f, open[1] + 5, 1f, 0xFF0B1A1E, false);
     }
 
     @Override

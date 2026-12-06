@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Locale;
 
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.StatCollector;
 
 import com.cleanroommc.modularui.api.UpOrDown;
 import com.cleanroommc.modularui.api.drawable.IKey;
@@ -144,7 +145,7 @@ public final class PickList extends Widget<PickList> implements Interactable {
         if (filterable) {
             final TextFieldWidget field = new TextFieldWidget()
                 .value(new StringValue.Dynamic(() -> list.filter, list::setFilter));
-            field.hintText("Filter...")
+            field.hintText(StatCollector.translateToLocal("gtnhplanner.ui.actions.filter"))
                 .pos(4, y)
                 .size(width - 8, 14);
             list.field = field;

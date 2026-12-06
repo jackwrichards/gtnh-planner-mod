@@ -10,6 +10,7 @@ import java.util.function.Supplier;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.StatCollector;
 
 import com.gtnhplanner.data.flowchart.Node;
 import com.gtnhplanner.nei.PlanMenu;
@@ -216,9 +217,8 @@ final class Script {
             .solving();
     }
 
-    /** NEI's entry by its name: exactly it, else a cell of it (this pack lists fluids by their cells). */
     private static Target neiNamed(final String name) {
-        return Targets.neiItem(named(name), named(name + " cell"));
+        return Targets.neiItem(named(name), named(name + " cell"), exampleResource(name));
     }
 
     private static Predicate<ItemStack> named(final String name) {
@@ -226,17 +226,39 @@ final class Script {
             .equals(name);
     }
 
-    /**
-     * Opens NEI's page of what makes something: its own entry in NEI's list, else its cell's. Looked up in NEI's whole
-     * list, not the searched one, which a quick search may not have caught up with yet.
-     */
-    private static void recipesFor(final String name) {
+    private static Predicate<ItemStack> exampleResource(final String name) {
+        return switch (name) {
+            case "iron plate" -> stack -> hasOreName(stack, "plateIron");
+            case "iron ingot" -> stack -> hasOreName(stack, "ingotIron");
+            case "sulfuric acid" -> stack -> "fluid:sulfuricacid".equals(com.gtnhplanner.ui.Resources.keyOf(stack));
+            case "benzene" -> stack -> "fluid:benzene".equals(com.gtnhplanner.ui.Resources.keyOf(stack));
+            default -> stack -> false;
+        };
+    }
+
+    private static boolean hasOreName(final ItemStack stack, final String name) {
+        for (final int id : net.minecraftforge.oredict.OreDictionary.getOreIDs(stack)) {
+            if (name.equals(net.minecraftforge.oredict.OreDictionary.getOreName(id))) return true;
+        }
+        return false;
+    }
+
+    private static ItemStack neiStack(final String name) {
         final List<ItemStack> items = codechicken.nei.ItemList.items;
-        if (items == null) return;
-        final int i = Targets.neiIndex(items, named(name), named(name + " cell"));
-        if (i < 0) return;
-        final ItemStack s = items.get(i)
-            .copy();
+        if (items == null) return null;
+        final int index = Targets.neiIndex(items, named(name), named(name + " cell"), exampleResource(name));
+        return index < 0 ? null : items.get(index);
+    }
+
+    private static String searchName(final String name) {
+        final String localized = TourRecipes.name(neiStack(name));
+        return localized.isEmpty() ? name : localized;
+    }
+
+    private static void recipesFor(final String name) {
+        final ItemStack entry = neiStack(name);
+        if (entry == null) return;
+        final ItemStack s = entry.copy();
         if (Planner.isPlanner(Minecraft.getMinecraft().currentScreen)) Planner.lookUp(s, false);
         else GuiCraftingRecipe.openRecipeGui("item", s);
     }
@@ -317,7 +339,7 @@ final class Script {
     /** A port's rule set back to Any: its key, then Any in the key's menu. */
     private static Beat any(final Beat b, final Predicate<Node> which, final boolean output, final String name) {
         return b.opens(Targets.portControl(which, output, name, false))
-            .click(Targets.popupRow("Any"));
+            .click(Targets.popupRow(StatCollector.translateToLocal("gtnhplanner.ui.card.rule_any")));
     }
 
     /**
@@ -330,7 +352,7 @@ final class Script {
             () -> model(which) != null && model(which).pinned,
             Steps.seq(
                 Steps.clickOpens(card(which, RecipeCard.Part.RULE), 0),
-                Steps.click(Targets.popupRow("Exactly")),
+                Steps.click(Targets.popupRow(StatCollector.translateToLocal("gtnhplanner.ui.card.rule_exact"))),
                 Steps.until(() -> model(which) != null && model(which).node.isMachineCountExact(), 3000)));
     }
 
@@ -338,7 +360,7 @@ final class Script {
      * Looks a thing up in NEI from the board (searched, hovered, R), turns to a recipe of it and adds that to the plan
      * open now with its plan button, through the plan menu and, when it asks, the machine menu.
      */
-    private static Beat addFromNei(final Beat b, final String search, final String name, final String tab,
+    private static Beat addFromNei(final Beat b, final String name, final String tab,
         final Supplier<TourRecipes.Found> recipe, final Predicate<Node> lands) {
         final Target tabKey = Targets.recipeTab(
             h -> h.getRecipeName()
@@ -346,7 +368,7 @@ final class Script {
                 .contains(tab));
         final Target button = planButton(recipe);
         return b.click(Targets.neiSearch())
-            .type(Steps::neiSearch, search)
+            .typeOf(Steps::neiSearch, () -> searchName(name))
             .pause(200)
             .hover(neiNamed(name), 200)
             .key(neiKey("gui.recipe", "R"), () -> recipesFor(name))
@@ -376,7 +398,7 @@ final class Script {
                 .contains("bend"));
         beat(out).pause(250)
             .click(Targets.neiSearch())
-            .type(Steps::neiSearch, "iron plate")
+            .typeOf(Steps::neiSearch, () -> searchName("iron plate"))
             .pause(200)
             .hover(neiNamed("iron plate"), 200)
             .key(neiKey("gui.recipe", "R"), () -> recipesFor("iron plate"))
@@ -385,20 +407,20 @@ final class Script {
             .when(() -> benderTab.rect() != null, Steps.click(benderTab))
             .run(() -> TourRecipes.open(plateRecipe()))
             .until(() -> button.rect() != null, 3000)
-            .note(button, "This button *adds a recipe to a plan*.");
+            .note(button, StatCollector.translateToLocal("gtnhplanner.ui.tour.add_recipe"));
 
         final Target bending = Targets.planMenuRow("Bending");
         beat(out).click(button)
             .until(PlanMenu.INSTANCE::isOpen, 2000)
-            .hover(Targets.planMenuRow("New plan"), 200)
-            .click(Targets.planMenuRow("New plan"))
+            .hover(Targets.planMenuRow(StatCollector.translateToLocal("gtnhplanner.ui.tabs.new_plan")), 200)
+            .click(Targets.planMenuRow(StatCollector.translateToLocal("gtnhplanner.ui.tabs.new_plan")))
             .until(() -> bending.rect() != null || boardOpen(), 2000)
             .when(() -> bending.rect() != null, Steps.seq(Steps.hover(bending, 200), Steps.click(bending)))
             .until(() -> hasCard(BENDER), 5000)
             .rest()
             .noteBare(
                 card(BENDER, RecipeCard.Part.BODY),
-                "This is a *recipe in a plan*. It does nothing yet: nothing has told it how much to make.");
+                StatCollector.translateToLocal("gtnhplanner.ui.tour.first_recipe"));
     }
 
     // endregion
@@ -445,14 +467,14 @@ final class Script {
                 .rest()
                 .note(
                     card(BENDER, RecipeCard.Part.BODY),
-                    "You can *pin a number* and it calculates the other numbers.");
+                    StatCollector.translateToLocal("gtnhplanner.ui.tour.pin_number"));
 
         final Target count = card(BENDER, RecipeCard.Part.MACHINES);
         setNumber(any(beat(out), BENDER, true, "Iron Plate"), count, "2")
             .until(() -> model(BENDER) != null && model(BENDER).pinned, 3000)
             .until(Script::solved, 3000)
             .rest()
-            .note(count, "Or pin the *machine count*.");
+            .note(count, StatCollector.translateToLocal("gtnhplanner.ui.tour.pin_count"));
 
         final Target ingots = Targets.portControl(BENDER, false, "Iron Ingot", true);
         setNumber(
@@ -461,7 +483,9 @@ final class Script {
             "5").until(() -> model(BENDER) != null && model(BENDER).machines > 0, 4000)
                 .until(Script::solved, 3000)
                 .rest()
-                .note(Targets.around(Targets.port(BENDER, false, "Iron Ingot"), ingots), "Or pin an *input*.");
+                .note(
+                    Targets.around(Targets.port(BENDER, false, "Iron Ingot"), ingots),
+                    StatCollector.translateToLocal("gtnhplanner.ui.tour.pin_input"));
     }
 
     // endregion
@@ -475,17 +499,15 @@ final class Script {
             .click(tier)
             .until(Script::solved, 3000)
             .rest()
-            .note(tier, "Set the machine's *tier* here.");
+            .note(tier, StatCollector.translateToLocal("gtnhplanner.ui.tour.set_tier"));
 
         beat(out).pause(150)
             .note(
                 Targets.around(card(BENDER, RecipeCard.Part.POWER), card(BENDER, RecipeCard.Part.CIRCUIT)),
-                "Power use is shown here, but machines *don't need to be wired to power*. The circuit is also shown.");
+                StatCollector.translateToLocal("gtnhplanner.ui.tour.power_intro"));
 
         beat(out).opens(card(BENDER, RecipeCard.Part.SETTINGS))
-            .note(
-                Targets.popup(),
-                "This is the *settings panel*. If it has any settings, you can *pin* them to show them on the card.");
+            .note(Targets.popup(), StatCollector.translateToLocal("gtnhplanner.ui.tour.card_settings"));
     }
 
     // endregion
@@ -496,15 +518,15 @@ final class Script {
         // The ingot rate goes first, so the clone does not copy it.
         any(beat(out).escIf(Script::popupOpen), BENDER, false, "Iron Ingot").run(BENDERS::noteFirst)
             .opens(card(BENDER, RecipeCard.Part.ACTIONS))
-            .hover(Targets.popupRow("Clone"), 200)
-            .click(Targets.popupRow("Clone"))
+            .hover(Targets.popupRow(StatCollector.translateToLocal("gtnhplanner.ui.card.clone")), 200)
+            .click(Targets.popupRow(StatCollector.translateToLocal("gtnhplanner.ui.card.clone")))
             .until(() -> BENDERS.count() == 2, 3000)
             .run(BENDERS::noteSecond)
             .pause(300)
             .click(Targets.topKey("fit"))
             .pause(300)
             .rest()
-            .note(card(BENDERS.two, RecipeCard.Part.BODY), "You can *clone* machines.");
+            .note(card(BENDERS.two, RecipeCard.Part.BODY), StatCollector.translateToLocal("gtnhplanner.ui.tour.clone"));
 
         final Target plates = Targets.port(BENDERS.one, true, "Iron Plate");
         beat(out).drag(plates, Targets.shift(plates, 150, 0))
@@ -512,22 +534,24 @@ final class Script {
             .rest()
             .note(
                 drawerPart("Iron Plate", DrawerCard.Part.BODY),
-                "Drag an *input* or an *output* to make it a *drawer*.");
+                StatCollector.translateToLocal("gtnhplanner.ui.tour.drawer_drag"));
 
         // Left of the machines, between them: where a source belongs, clear of the cards.
         final Target spot = Targets.shift(Targets.port(BENDERS.one, false, "Iron Ingot"), -150, 110);
         beat(out).click(Targets.neiSearch())
-            .type(Steps::neiSearch, "iron ingot")
+            .typeOf(Steps::neiSearch, () -> searchName("iron ingot"))
             .pause(200)
             .drag(neiNamed("iron ingot"), spot)
             .pause(150)
             .when(() -> codechicken.nei.ItemPanels.itemPanel.draggedStack != null, Steps.click(spot))
             .until(Script::popupOpen, 2500)
-            .hover(Targets.popupRow("Add as a source"), 200)
-            .click(Targets.popupRow("Add as a source"))
+            .hover(Targets.popupRow(StatCollector.translateToLocal("gtnhplanner.ui.canvas.add_source")), 200)
+            .click(Targets.popupRow(StatCollector.translateToLocal("gtnhplanner.ui.canvas.add_source")))
             .until(() -> hasDrawer("Iron Ingot"), 3000)
             .rest()
-            .note(drawerPart("Iron Ingot", DrawerCard.Part.BODY), "Or bring one in from *NEI*.");
+            .note(
+                drawerPart("Iron Ingot", DrawerCard.Part.BODY),
+                StatCollector.translateToLocal("gtnhplanner.ui.tour.drawer_nei"));
 
         // Both machines wired to both drawers (four wires), and the plates asked of them together.
         final Target ingotDrawer = drawerPart("Iron Ingot", DrawerCard.Part.BODY);
@@ -547,7 +571,7 @@ final class Script {
             .rest()
             .note(
                 drawerPart("Iron Plate", DrawerCard.Part.RATE),
-                "*Drag from a drawer* to wire it. Set the drawer's *rate* and it applies to every machine wired to it.");
+                StatCollector.translateToLocal("gtnhplanner.ui.tour.drawer_rate"));
 
         beat(out).click(Targets.topKey("arrange"))
             .until(
@@ -561,7 +585,7 @@ final class Script {
             .rest()
             .note(
                 Targets.around(Targets.topKey("arrange"), Targets.topKey("fit")),
-                "*Arrange* untangles the plan, and *Fit* brings all of it into view.");
+                StatCollector.translateToLocal("gtnhplanner.ui.tour.arrange_fit"));
     }
 
     // endregion
@@ -569,9 +593,7 @@ final class Script {
     // region The overview
 
     private static void overview(final List<Beat> out) {
-        beat(out).note(
-            rail("all"),
-            "The *overview* lists everything in the plan. You can set your inputs and outputs from here too.");
+        beat(out).note(rail("all"), StatCollector.translateToLocal("gtnhplanner.ui.tour.overview"));
 
         beat(out).note(
             Targets.around(
@@ -579,10 +601,9 @@ final class Script {
                 rail("resource:Iron Ingot"),
                 rail("section:OUTPUTS"),
                 rail("resource:Iron Plate")),
-            "{b:Blue} is always something coming into your plan, and {o:Orange} is always something leaving it. Nothing else is shown in those colours.");
+            StatCollector.translateToLocal("gtnhplanner.ui.tour.flow_colours"));
 
-        beat(out)
-            .note(rail("block:MACHINES"), "Your *machines* are here too: set how many from here, as on their cards.");
+        beat(out).note(rail("block:MACHINES"), StatCollector.translateToLocal("gtnhplanner.ui.tour.overview_machines"));
     }
 
     // endregion
@@ -601,13 +622,13 @@ final class Script {
             .click(selection)
             .until(() -> merged(BENDER), 3000)
             .rest()
-            .note(
-                card(BENDER, RecipeCard.Part.BODY),
-                "Hold *Shift* to select more than one. Then you can *merge* machines, to run two recipes on one machine.");
+            .note(card(BENDER, RecipeCard.Part.BODY), StatCollector.translateToLocal("gtnhplanner.ui.tour.merge"));
 
         beat(out).clickUntil(Targets.topKey("undo"), () -> !merged(BENDER), 3)
             .rest()
-            .note(Targets.around(Targets.topKey("undo"), Targets.topKey("redo")), "*Undo* and *redo* are up here.");
+            .note(
+                Targets.around(Targets.topKey("undo"), Targets.topKey("redo")),
+                StatCollector.translateToLocal("gtnhplanner.ui.tour.undo_redo"));
 
         // Each key is turned all the way round, back to where it was.
         final Target rate = Targets.topKey("rate"), power = Targets.topKey("power");
@@ -618,7 +639,7 @@ final class Script {
             .pause(250)
             .click(power)
             .rest()
-            .note(Targets.around(rate, power), "These buttons change *the way numbers are shown*.");
+            .note(Targets.around(rate, power), StatCollector.translateToLocal("gtnhplanner.ui.tour.display_buttons"));
     }
 
     // endregion
@@ -648,13 +669,11 @@ final class Script {
 
     private static void forced(final List<Beat> out) {
         final Target acid = Targets.portControl(ACID, true, "Sulfuric Acid", true);
-        setNumber(
-            addFromNei(beat(out), "sulfuric acid", "sulfuric acid", "large chemical", Script::acidRecipe, ACID).rest(),
-            acid,
-            "20").until(() -> model(ACID) != null && model(ACID).machines > 0, 4000)
-                .until(Script::solved, 3000)
-                .rest()
-                .note(card(ACID, RecipeCard.Part.BODY), "Add as many recipes to a plan as you like.");
+        setNumber(addFromNei(beat(out), "sulfuric acid", "large chemical", Script::acidRecipe, ACID).rest(), acid, "20")
+            .until(() -> model(ACID) != null && model(ACID).machines > 0, 4000)
+            .until(Script::solved, 3000)
+            .rest()
+            .note(card(ACID, RecipeCard.Part.BODY), StatCollector.translateToLocal("gtnhplanner.ui.tour.many_recipes"));
 
         // A click on a port is NEI's page of what makes it; a recipe added from there lands wired into the port.
         final Target button = planButton(Script::oxygenRecipe);
@@ -674,7 +693,7 @@ final class Script {
             .rest()
             .note(
                 card(ELECTROLYZER, RecipeCard.Part.BODY),
-                "Click an input to find *what makes it*. A recipe added from there comes in *already wired*.");
+                StatCollector.translateToLocal("gtnhplanner.ui.tour.find_producers"));
 
         // One electrolyzer pinned exactly: it cannot keep up with the acid set, so the rest of the oxygen has to come
         // in (an Up to count would slow the reactor instead).
@@ -691,7 +710,7 @@ final class Script {
                 .rest()
                 .note(
                     Targets.forcedRow(ACID, false, "Oxygen"),
-                    "The acid is set and one electrolyzer is pinned *exactly*, but it can't keep up. The plan has to bring in the rest of the oxygen anyway: a *forced input*.");
+                    StatCollector.translateToLocal("gtnhplanner.ui.tour.forced_input"));
 
         // Right-click an output: NEI's page of what uses it, and the recipe added from there lands wired in. The mixer
         // takes the acid, so the reactor runs free between a pinned electrolyzer and a pinned mixer.
@@ -710,7 +729,9 @@ final class Script {
             .until(() -> hasCard(MIXER), 5000)
             .until(Script::solved, 3000)
             .rest()
-            .note(card(MIXER, RecipeCard.Part.BODY), "*Right-click* an output to find *what uses it*.");
+            .note(
+                card(MIXER, RecipeCard.Part.BODY),
+                StatCollector.translateToLocal("gtnhplanner.ui.tour.find_consumers"));
 
         // The mixer pinned low and the electrolyzer high: the oxygen is more than the mixer's acid needs, so something
         // has to leave, as oxygen at the electrolyzer or as acid at the reactor. The slider shares it between them.
@@ -725,9 +746,7 @@ final class Script {
             .until(() -> rail("spare:Oxygen").rect() != null, 4000)
             .until(Script::solved, 3000)
             .rest()
-            .note(
-                rail("spare:Oxygen"),
-                "Electrolyzer pinned *exactly* high, mixer pinned *exactly* low: more oxygen is made than used. The excess leaves the plan as a *forced output*.");
+            .note(rail("spare:Oxygen"), StatCollector.translateToLocal("gtnhplanner.ui.tour.forced_output"));
 
         // The slider, slowly to each end and back to the middle: all of the excess leaving as oxygen, then all of it
         // as acid (the reactor running harder), then half and half.
@@ -741,9 +760,7 @@ final class Script {
             .click(Targets.point(oxygenBar, 0.5f, 0.5f))
             .until(Script::solved, 3000)
             .rest()
-            .note(
-                rail("spare:Oxygen"),
-                "The excess can leave at more than one machine. The *slider* sets the split: oxygen out of the electrolyzer, or extra acid out of the reactor. *Auto* hands it back to the solver.");
+            .note(rail("spare:Oxygen"), StatCollector.translateToLocal("gtnhplanner.ui.tour.split_excess"));
     }
 
     // endregion
@@ -788,40 +805,33 @@ final class Script {
         final Target port = () -> side == null ? null
             : Targets.port(TOWER, true, side)
                 .rect();
-        addFromNei(beat(out), "benzene", "benzene", "distill", Script::benzeneRecipe, TOWER)
-            .run(() -> side = sideOutput())
+        addFromNei(beat(out), "benzene", "distill", Script::benzeneRecipe, TOWER).run(() -> side = sideOutput())
             .drag(port, Targets.freeNear(port, true, 70, 0))
             .until(() -> side != null && hasDrawer(side), 3000)
             .pause(200)
             .opens(sidePart(DrawerCard.Part.RULE))
-            .click(Targets.popupRow(DrawerCard.TO_TRASH))
+            .click(Targets.popupRow(StatCollector.translateToLocal(DrawerCard.TO_TRASH)))
             .until(() -> sideIs(com.gtnhplanner.data.flowchart.Drawer.Kind.TRASH), 2000)
             .until(Script::solved, 3000)
             .rest()
-            .note(
-                sidePart(DrawerCard.Part.RULE),
-                "This key's menu also makes a product drawer *trash*: it voids what comes in, and leaves your outputs.");
+            .note(sidePart(DrawerCard.Part.RULE), StatCollector.translateToLocal("gtnhplanner.ui.tour.trash"));
         beat(out).run(() -> { if (side == null || !hasDrawer(side)) side = trashed(); })
             .when(
                 () -> !sideIs(com.gtnhplanner.data.flowchart.Drawer.Kind.PRODUCT),
                 Steps.seq(
                     Steps.clickOpens(sidePart(DrawerCard.Part.RULE), 0),
-                    Steps.click(Targets.popupRow(DrawerCard.TO_PRODUCT))))
+                    Steps.click(Targets.popupRow(StatCollector.translateToLocal(DrawerCard.TO_PRODUCT)))))
             .until(() -> sideIs(com.gtnhplanner.data.flowchart.Drawer.Kind.PRODUCT), 2000)
             .until(Script::solved, 3000)
             .rest()
-            .note(
-                sidePart(DrawerCard.Part.BODY),
-                "And back to a *product*. On *Any* it takes whatever comes out; set a rate and the plan works toward it.");
+            .note(sidePart(DrawerCard.Part.BODY), StatCollector.translateToLocal("gtnhplanner.ui.tour.product"));
 
         beat(out).click(Targets.topKey("nonrecipe"))
             .until(
                 () -> Targets.boardPart("picker:sheet")
                     .rect() != null,
                 2000)
-            .note(
-                Targets.boardPart("picker:sheet"),
-                "This section is for *non-recipe machines*, mostly power generation.");
+            .note(Targets.boardPart("picker:sheet"), StatCollector.translateToLocal("gtnhplanner.ui.tour.nonrecipe"));
 
         // The turbine at HV burns the tower's benzene; everything else the tower takes and makes gets a drawer, and the
         // turbine's power one too, so the whole plan runs. The tower pinned to one says how many turbines that feeds.
@@ -845,7 +855,7 @@ final class Script {
             .rest()
             .note(
                 card(TURBINE, RecipeCard.Part.BODY),
-                "You can also *plan power*. This distillation tower makes enough benzene to run this many HV gas turbines.");
+                StatCollector.translateToLocal("gtnhplanner.ui.tour.plan_power"));
     }
 
     /**
@@ -866,19 +876,19 @@ final class Script {
 
     private static void plans(final List<Beat> out) {
         beat(out).opens(Targets.boardPart("tab:+"))
-            .note(Targets.around(Targets.topKey("tabs"), Targets.popup()), "Here's how you make a *new plan*.");
+            .note(Targets.around(Targets.topKey("tabs"), Targets.popup()), StatCollector.translateToLocal("gtnhplanner.ui.tour.new_plan"));
 
         beat(out).escIf(Script::popupOpen)
             .rest()
             .note(
                 Targets.topKey("share"),
-                "Sign in and your plans save as you edit, on any computer. *Share* invites someone to build the plan with you, live.");
+                StatCollector.translateToLocal("gtnhplanner.ui.tour.live_sharing"));
 
         beat(out).click(Targets.topKey("plans"))
             .until(Script::libraryOpen, 2000)
             .pause(400)
             .rest()
-            .note(Targets.topKey("plans"), "*Plans* has all your plans, and the ones people shared with you.");
+            .note(Targets.topKey("plans"), StatCollector.translateToLocal("gtnhplanner.ui.tour.plans"));
 
         // The Community shelf, in the library Plans opens.
         beat(out).escIf(Script::popupOpen)
@@ -900,7 +910,7 @@ final class Script {
             .rest()
             .note(
                 Targets.boardPart("library:all"),
-                "*Community* is where people post their plans. You can browse them here.");
+                StatCollector.translateToLocal("gtnhplanner.ui.tour.community"));
     }
 
     private static boolean libraryOpen() {
@@ -931,29 +941,29 @@ final class Script {
             .wheel(empty, 3)
             .pause(150)
             .opensMenu(empty)
-            .click(Targets.popupRow("Add sticky note"))
+            .click(Targets.popupRow(StatCollector.translateToLocal("gtnhplanner.ui.canvas.add_note")))
             .until(() -> note.rect() != null, 2000)
             .until(Script::writingNote, 1500)
-            .when(Script::writingNote, Steps.keys("Hydrogen comes from the electrolyzers by the door."))
+            .when(Script::writingNote, Steps.keys(StatCollector.translateToLocal("gtnhplanner.ui.tour.note_example")))
             .pause(200)
             .escIf(Script::writingNote)
             .pause(150)
             .drag(Targets.point(note, 0.4f, 0.3f), Targets.shift(Targets.point(note, 0.4f, 0.3f), 30, 20))
             .drag(Targets.point(grip, 0.7f, 0.7f), Targets.shift(Targets.point(grip, 0.7f, 0.7f), 40, 10))
             .opensMenu(Targets.point(note, 0.5f, 0.6f))
-            .click(Targets.popupRow("Colour"))
+            .click(Targets.popupRow(StatCollector.translateToLocal("gtnhplanner.ui.note.choose_colour")))
             .until(
-                () -> Targets.popupRow("Lime")
+                () -> Targets.popupRow(StatCollector.translateToLocal("gtnhplanner.ui.note.colour_lime"))
                     .rect() != null,
                 2000)
-            .click(Targets.popupRow("Lime"))
+            .click(Targets.popupRow(StatCollector.translateToLocal("gtnhplanner.ui.note.colour_lime")))
             .click(bigger)
             .pause(150)
             .click(bigger)
             .pause(150)
             .click(bigger)
             .rest()
-            .note(note, "Annotations are possible with *sticky notes*. Right-click anywhere to make one.");
+            .note(note, StatCollector.translateToLocal("gtnhplanner.ui.tour.notes"));
     }
 
     // endregion
@@ -976,9 +986,7 @@ final class Script {
             .when(() -> RecipeCard.glanceAt(zoom()), Steps.wheel(card(ACID, RecipeCard.Part.BODY), 4))
             .pause(300)
             .opens(card(ACID, RecipeCard.Part.PLACE))
-            .note(
-                Targets.popup(),
-                "*Place in the world* puts a machine over the spot you'll build it. *Pin to the screen* keeps it in a corner while you play.");
+            .note(Targets.popup(), StatCollector.translateToLocal("gtnhplanner.ui.tour.pins"));
 
         // The keys as the player has them bound.
         final boolean arrows = PlannerKeys.minimapOnArrows();
@@ -993,28 +1001,38 @@ final class Script {
         final String in = PlannerKeys.minimapKey("in"), outKey = PlannerKeys.minimapKey("out");
         final Target pins = () -> Rect.of(com.gtnhplanner.ui.world.PinList.bounds());
         beat(out).when(
-            () -> Targets.popupRow("Pin to the screen")
+            () -> Targets.popupRow(StatCollector.translateToLocal("gtnhplanner.ui.card.pin_screen"))
                 .rect() != null,
-            Steps.click(Targets.popupRow("Pin to the screen")))
+            Steps.click(Targets.popupRow(StatCollector.translateToLocal("gtnhplanner.ui.card.pin_screen"))))
             .pause(200)
             .escIf(Script::popupOpen)
             .opens(Targets.topKey("settings"))
-            .click(Targets.settingsSection("Minimap"))
-            .clickUntil(Targets.popupRow("Show the minimap"), () -> "On".equals(Targets.setting("Show the minimap")), 2)
-            .clickUntil(Targets.settingChoice("Size", "Large"), () -> "Large".equals(Targets.setting("Size")), 2)
-            .clickUntil(Targets.settingChoice("Shape", "Square"), () -> "Square".equals(Targets.setting("Shape")), 2)
+            .click(Targets.settingsSection("gtnhplanner.ui.settings.minimap"))
             .clickUntil(
-                Targets.settingChoice("Position", "Top right"),
-                () -> "Top right".equals(Targets.setting("Position")),
-                2)
-            .click(Targets.settingsSection("Pin list"))
-            .clickUntil(
-                Targets.popupRow("Show the pin list"),
-                () -> "On".equals(Targets.setting("Show the pin list")),
+                Targets.popupRow("gtnhplanner.ui.settings.show_minimap"),
+                () -> "gtnhplanner.ui.settings.on".equals(Targets.setting("gtnhplanner.ui.settings.show_minimap")),
                 2)
             .clickUntil(
-                Targets.settingChoice("Position", "Bottom right"),
-                () -> "Bottom right".equals(Targets.setting("Position")),
+                Targets.settingChoice("gtnhplanner.ui.settings.size", "gtnhplanner.ui.settings.large"),
+                () -> "gtnhplanner.ui.settings.large".equals(Targets.setting("gtnhplanner.ui.settings.size")),
+                2)
+            .clickUntil(
+                Targets.settingChoice("gtnhplanner.ui.settings.shape", "gtnhplanner.ui.settings.square"),
+                () -> "gtnhplanner.ui.settings.square".equals(Targets.setting("gtnhplanner.ui.settings.shape")),
+                2)
+            .clickUntil(
+                Targets.settingChoice("gtnhplanner.ui.settings.position", "gtnhplanner.ui.settings.top_right"),
+                () -> "gtnhplanner.ui.settings.top_right".equals(Targets.setting("gtnhplanner.ui.settings.position")),
+                2)
+            .click(Targets.settingsSection("gtnhplanner.ui.settings.pins"))
+            .clickUntil(
+                Targets.popupRow("gtnhplanner.ui.settings.show_pins"),
+                () -> "gtnhplanner.ui.settings.on".equals(Targets.setting("gtnhplanner.ui.settings.show_pins")),
+                2)
+            .clickUntil(
+                Targets.settingChoice("gtnhplanner.ui.settings.position", "gtnhplanner.ui.settings.bottom_right"),
+                () -> "gtnhplanner.ui.settings.bottom_right"
+                    .equals(Targets.setting("gtnhplanner.ui.settings.position")),
                 2)
             .pause(200)
             .esc()
@@ -1058,25 +1076,21 @@ final class Script {
             .until(() -> Targets.board() != null, 3000)
             .escIf(Script::popupOpen)
             .opens(card(ACID, RecipeCard.Part.ACTIONS))
-            .click(Targets.popupRow("Add to a task"))
+            .click(Targets.popupRow(StatCollector.translateToLocal("gtnhplanner.ui.canvas.add_to_task")))
             .until(
-                () -> Targets.popupRow("New task board")
+                () -> Targets.popupRow(StatCollector.translateToLocal("gtnhplanner.ui.tabs.new_task_board"))
                     .rect() != null,
                 2000)
-            .click(Targets.popupRow("New task board"))
+            .click(Targets.popupRow(StatCollector.translateToLocal("gtnhplanner.ui.tabs.new_task_board")))
             .until(() -> open.rect() != null, 3000)
             .rest()
-            .note(
-                Targets.boardPart("notices"),
-                "*Add to a task* puts machines on a task board, with how many to build.");
+            .note(Targets.boardPart("notices"), StatCollector.translateToLocal("gtnhplanner.ui.tour.task_add"));
 
         beat(out).click(open)
             .until(Script::popupOpen, 3000)
             .pause(300)
             .rest()
-            .note(
-                Targets.popup(),
-                "A *task* holds notes, a checklist, comments and who is on it. Drag it across the columns as the work goes.");
+            .note(Targets.popup(), StatCollector.translateToLocal("gtnhplanner.ui.tour.tasks"));
     }
 
     // endregion
@@ -1087,9 +1101,7 @@ final class Script {
         // At the Feedback key, the task's box put away.
         beat(out).escIf(Script::popupOpen)
             .rest()
-            .note(
-                Targets.topKey("feedback"),
-                "That's everything! Found a bug, or have an idea? *Feedback* sends it from the game. Questions about your own setup do well in GTNH Planner's thread on the *GT New Horizons Discord*.");
+            .note(Targets.topKey("feedback"), StatCollector.translateToLocal("gtnhplanner.ui.tour.finish"));
     }
 
     // endregion

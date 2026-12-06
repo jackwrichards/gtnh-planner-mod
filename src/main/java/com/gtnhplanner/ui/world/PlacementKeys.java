@@ -4,6 +4,7 @@ import javax.annotation.Nullable;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ScaledResolution;
+import net.minecraft.util.StatCollector;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.client.event.RenderWorldLastEvent;
 
@@ -129,7 +130,7 @@ public final class PlacementKeys {
         to[1] += (int) Math.round(((a[0] + a[3]) - (b[0] + b[3])) / 2);
         to[3] += (int) Math.round(((a[2] + a[5]) - (b[2] + b[5])) / 2);
         if (!WorldLinks.relink(graph, node, link, to, false)) {
-            WorldView.say("A machine is there already");
+            WorldView.say(StatCollector.translateToLocal("gtnhplanner.ui.world.occupied"));
             com.gtnhplanner.ui.sound.Sfx.DENY.play();
             return;
         }
@@ -151,7 +152,7 @@ public final class PlacementKeys {
 
     private void remove() {
         WorldLinks.unlink(graph, node, link[0], link[1], link[2], link[3]);
-        WorldView.say("Removed from the world");
+        WorldView.say(StatCollector.translateToLocal("gtnhplanner.ui.world.removed"));
         com.gtnhplanner.ui.sound.Sfx.WORLD_REMOVE.play();
         link = null;
     }
@@ -220,19 +221,19 @@ public final class PlacementKeys {
         final String shift = keyName(mc.gameSettings.keyBindSneak.getKeyCode()) + " + ";
         final boolean focus = com.gtnhplanner.ui.PlannerSettings.arFocus();
         final java.util.List<Item> items = java.util.List.of(
-            new Item(shift + PlannerKeys.label(PlannerKeys.ROTATE), "Rotate", some),
-            new Item(shift + PlannerKeys.label(PlannerKeys.PICK_UP), "Pick up", some),
-            new Item(shift + PlannerKeys.label(PlannerKeys.REMOVE), "Remove", some),
-            new Item(shift + PlannerKeys.label(PlannerKeys.FOCUS), "Focus", true),
-            new Item(shift + PlannerKeys.label(PlannerKeys.LABELS), "Labels", true),
-            new Item(shift + PlannerKeys.label(PlannerKeys.AR), "Hide", true));
+            new Item(shift + PlannerKeys.label(PlannerKeys.ROTATE), "gtnhplanner.ui.world.rotate", some),
+            new Item(shift + PlannerKeys.label(PlannerKeys.PICK_UP), "gtnhplanner.ui.world.pick_up", some),
+            new Item(shift + PlannerKeys.label(PlannerKeys.REMOVE), "gtnhplanner.ui.world.remove", some),
+            new Item(shift + PlannerKeys.label(PlannerKeys.FOCUS), "gtnhplanner.ui.world.focus", true),
+            new Item(shift + PlannerKeys.label(PlannerKeys.LABELS), "gtnhplanner.ui.world.labels", true),
+            new Item(shift + PlannerKeys.label(PlannerKeys.AR), "gtnhplanner.ui.world.hide", true));
 
         final ScaledResolution sr = event.resolution;
         final int[] map = Minimap.bounds(sr);
         float keysW = 0, whatW = 0;
         for (final Item it : items) {
             keysW = Math.max(keysW, Hyb.width(it.key()));
-            whatW = Math.max(whatW, Hyb.width(it.what()));
+            whatW = Math.max(whatW, Hyb.width(StatCollector.translateToLocal(it.what())));
         }
         final int most = map == null ? 200 : map[2];
         // The last thing done, as its last line when it fits; a longer one goes at the top of the screen.
@@ -254,13 +255,13 @@ public final class PlacementKeys {
         float ry = y + 3;
         for (final Item it : items) {
             final boolean on = focus && it.what()
-                .equals("Focus") || com.gtnhplanner.ui.PlannerSettings.arLabels()
+                .equals("gtnhplanner.ui.world.focus") || com.gtnhplanner.ui.PlannerSettings.arLabels()
                     && it.what()
-                        .equals("Labels");
+                        .equals("gtnhplanner.ui.world.labels");
             final int key = on ? Hyb.GOLD : it.live() ? 0xFFC8CAD0 : 0x70C8CAD0;
             final int what = on ? Hyb.GOLD : it.live() ? Hyb.MUTED : 0x709A9CA4;
             Hyb.text(it.key(), x + 5, ry, key);
-            Hyb.text(it.what(), x + 5 + keysW + 8, ry, what);
+            Hyb.text(StatCollector.translateToLocal(it.what()), x + 5 + keysW + 8, ry, what);
             ry += rowH;
         }
         if (said != null) Hyb.text(Hyb.fit(said, w - 10), x + 5, ry, WorldView.noteColor());

@@ -4,6 +4,8 @@ import java.util.List;
 
 import javax.annotation.Nullable;
 
+import net.minecraft.util.StatCollector;
+
 import com.gtnhplanner.ui.popup.Tip;
 import com.gtnhplanner.ui.theme.Hyb;
 
@@ -43,14 +45,16 @@ final class SpareTips {
         tip.gap();
         if (line.bearers()
             .size() > 1)
-            tip.say(in ? "You choose which machine *takes it in*." : "You choose which machine *ships it out*.");
+            tip.say(
+                in ? StatCollector.translateToLocal("gtnhplanner.ui.spare.choose_input")
+                    : StatCollector.translateToLocal("gtnhplanner.ui.spare.choose_output"));
         else tip.say(
             "Only the " + line.bearers()
                 .get(0)
                 .machine() + (in ? " can take it in." : " can ship it out."),
             Tip.SUBTLE);
         if (action != null) tip.action(Tip.Input.LEFT, action);
-        if (drag) tip.action(Tip.Input.DRAG, "Hand it to another card");
+        if (drag) tip.action(Tip.Input.DRAG, StatCollector.translateToLocal("gtnhplanner.ui.board.move_to_card"));
         return tip;
     }
 
@@ -67,8 +71,8 @@ final class SpareTips {
         tip.icon(view.item(), view.fluid(), false, "*" + rate + "* " + where);
         return tip.gap()
             .say(
-                in ? "Nothing in the plan makes it here. Wire it to a card that does, or drag it out for a drawer."
-                    : "Nothing takes it here. Wire it to a card that uses it, or drag it out for a drawer.",
+                in ? StatCollector.translateToLocal("gtnhplanner.ui.spare.no_producer")
+                    : StatCollector.translateToLocal("gtnhplanner.ui.spare.no_consumer"),
                 Tip.SUBTLE);
     }
 
@@ -77,10 +81,13 @@ final class SpareTips {
      * leaves or comes in now.
      */
     private static Tip head(final boolean in, final List<BoardSession.Pin> pins) {
-        final Tip tip = Tip.of(in ? "Forced input" : "Forced output")
+        final Tip tip = Tip
+            .of(
+                in ? StatCollector.translateToLocal("gtnhplanner.ui.spare.forced_input")
+                    : StatCollector.translateToLocal("gtnhplanner.ui.spare.forced_output"))
             .titleColor(in ? Hyb.SOURCE_INK : Hyb.PRODUCT_INK);
         if (!pins.isEmpty()) {
-            tip.say("You set", Tip.SUBTLE);
+            tip.say(StatCollector.translateToLocal("gtnhplanner.ui.spare.you_set"), Tip.SUBTLE);
             for (int i = 0; i < Math.min(pins.size(), PINS_SHOWN); i++) {
                 final BoardSession.Pin pin = pins.get(i);
                 tip.icon(pin.item(), pin.fluid(), pin.eu(), pin.text());
@@ -89,9 +96,12 @@ final class SpareTips {
             tip.gap();
         }
         tip.say(
-            in ? "Satisfying that *forces* the plan to use more of this than it makes, so it *comes into the plan*."
-                : "Satisfying that *forces* this to be made, and nothing in the plan takes it, so it *leaves the plan*.");
+            in ? StatCollector.translateToLocal("gtnhplanner.ui.spare.forced_input_tip")
+                : StatCollector.translateToLocal("gtnhplanner.ui.spare.forced_output_tip"));
         return tip.gap()
-            .say(in ? "Coming in now" : "Leaving now", Tip.SUBTLE);
+            .say(
+                in ? StatCollector.translateToLocal("gtnhplanner.ui.spare.now_input")
+                    : StatCollector.translateToLocal("gtnhplanner.ui.spare.now_output"),
+                Tip.SUBTLE);
     }
 }

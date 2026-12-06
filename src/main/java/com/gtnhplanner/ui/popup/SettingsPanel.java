@@ -11,6 +11,7 @@ import javax.annotation.Nullable;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiControls;
+import net.minecraft.util.StatCollector;
 
 import com.cleanroommc.modularui.api.UpOrDown;
 import com.cleanroommc.modularui.api.widget.Interactable;
@@ -149,7 +150,7 @@ public final class SettingsPanel extends Widget<SettingsPanel> implements Intera
             label,
             hint,
             Kind.SWITCH,
-            new String[] { "Off", "On" },
+            new String[] { "gtnhplanner.ui.settings.off", "gtnhplanner.ui.settings.on" },
             () -> get.getAsBoolean() ? 1 : 0,
             i -> set.accept(i == 1));
     }
@@ -201,21 +202,23 @@ public final class SettingsPanel extends Widget<SettingsPanel> implements Intera
             zoomedOut[i] = PlannerSettings.ZOOMED_OUT_MIN + i * PlannerSettings.ZOOMED_OUT_STEP + "%";
         out.add(
             new Section(
-                "Board",
+                StatCollector.translateToLocal("gtnhplanner.ui.settings.board"),
                 List.of(
                     choice(
-                        "Size",
-                        "of the planner",
+                        "gtnhplanner.ui.settings.size",
+                        StatCollector.translateToLocal("gtnhplanner.ui.settings.of_planner"),
                         PlannerSettings.SIZE_NAMES,
                         PlannerSettings::size,
-                        SettingsPanel::setSize).about("Sets how big the planner is."),
+                        SettingsPanel::setSize)
+                            .about(StatCollector.translateToLocal("gtnhplanner.ui.settings.size_help")),
                     toggle(
-                        "Names when zoomed out",
+                        StatCollector.translateToLocal("gtnhplanner.ui.settings.distant_names"),
                         null,
                         PlannerSettings::zoomedOutNames,
-                        PlannerSettings::setZoomedOutNames).about("Names each card when you zoom far out."),
+                        PlannerSettings::setZoomedOutNames)
+                            .about(StatCollector.translateToLocal("gtnhplanner.ui.settings.distant_names_help")),
                     new Row(
-                        "Zoomed-out view",
+                        StatCollector.translateToLocal("gtnhplanner.ui.settings.distant_view"),
                         null,
                         Kind.SLIDER,
                         zoomedOut,
@@ -223,25 +226,27 @@ public final class SettingsPanel extends Widget<SettingsPanel> implements Intera
                             / PlannerSettings.ZOOMED_OUT_STEP,
                         i -> PlannerSettings
                             .setZoomedOutPercent(PlannerSettings.ZOOMED_OUT_MIN + i * PlannerSettings.ZOOMED_OUT_STEP))
-                                .about("Cards turn simple below this zoom."),
+                                .about(StatCollector.translateToLocal("gtnhplanner.ui.settings.distant_view_help")),
                     toggle(
-                        "Problem outlines",
+                        StatCollector.translateToLocal("gtnhplanner.ui.settings.problem_outlines"),
                         null,
                         PlannerSettings::problemOutlines,
-                        PlannerSettings::setProblemOutlines).about("Draws a card's edge in its bar's colour."),
+                        PlannerSettings::setProblemOutlines)
+                            .about(StatCollector.translateToLocal("gtnhplanner.ui.settings.problem_outlines_help")),
                     toggle(
-                        "Scroll changes values",
+                        StatCollector.translateToLocal("gtnhplanner.ui.settings.scroll_values"),
                         null,
                         PlannerSettings::scrollChangesValues,
-                        PlannerSettings::setScrollChangesValues).about("Scroll over a number or chip to change it."),
+                        PlannerSettings::setScrollChangesValues)
+                            .about(StatCollector.translateToLocal("gtnhplanner.ui.settings.scroll_values_help")),
                     new Row(
-                        "See-through",
+                        StatCollector.translateToLocal("gtnhplanner.ui.settings.transparency"),
                         null,
                         Kind.SLIDER,
                         seeThrough,
                         () -> PlannerSettings.seeThrough() / PlannerSettings.SEE_THROUGH_STEP,
                         i -> PlannerSettings.setSeeThrough(i * PlannerSettings.SEE_THROUGH_STEP))
-                            .about("Fades the board so the game shows through."))));
+                            .about(StatCollector.translateToLocal("gtnhplanner.ui.settings.transparency_help")))));
 
         final String[] mapSeeThrough = new String[PlannerSettings.MINIMAP_SEE_THROUGH_MAX
             / PlannerSettings.MINIMAP_SEE_THROUGH_STEP + 1];
@@ -254,27 +259,27 @@ public final class SettingsPanel extends Widget<SettingsPanel> implements Intera
         for (int i = 0; i < corners.length; i++) cornerNames[i] = corners[i].label;
         out.add(
             new Section(
-                "Minimap",
+                "gtnhplanner.ui.settings.minimap",
                 List.of(
                     toggle(
-                        "Show the minimap",
+                        "gtnhplanner.ui.settings.show_minimap",
                         key(PlannerKeys.MINIMAP),
                         PlannerSettings::minimap,
                         PlannerSettings::setMinimap),
                     choice(
-                        "Size",
+                        "gtnhplanner.ui.settings.size",
                         null,
                         PlannerSettings.MINIMAP_SIZE_NAMES,
                         PlannerSettings::minimapSizeIndex,
                         PlannerSettings::setMinimapSizeIndex),
                     choice(
-                        "Shape",
+                        "gtnhplanner.ui.settings.shape",
                         null,
-                        new String[] { "Circle", "Square" },
+                        new String[] { "gtnhplanner.ui.settings.circle", "gtnhplanner.ui.settings.square" },
                         () -> PlannerSettings.minimapCircle() ? 0 : 1,
                         i -> PlannerSettings.setMinimapCircle(i == 0)),
                     new Row(
-                        "Position",
+                        "gtnhplanner.ui.settings.position",
                         null,
                         Kind.CORNER,
                         cornerNames,
@@ -282,7 +287,7 @@ public final class SettingsPanel extends Widget<SettingsPanel> implements Intera
                             .ordinal(),
                         i -> PlannerSettings.setMinimapCorner(corners[i])),
                     new Row(
-                        "Zoom",
+                        StatCollector.translateToLocal("gtnhplanner.ui.settings.zoom"),
                         key(PlannerKeys.ZOOM_OUT) == null || key(PlannerKeys.ZOOM_IN) == null ? null
                             : key(PlannerKeys.ZOOM_OUT) + " " + key(PlannerKeys.ZOOM_IN),
                         Kind.SLIDER,
@@ -290,12 +295,12 @@ public final class SettingsPanel extends Widget<SettingsPanel> implements Intera
                         PlannerSettings::minimapZoomIndex,
                         PlannerSettings::setMinimapZoomIndex),
                     toggle(
-                        "Centre on the machine you look at",
+                        StatCollector.translateToLocal("gtnhplanner.ui.settings.minimap_focus"),
                         null,
                         PlannerSettings::minimapFollows,
                         PlannerSettings::setMinimapFollows),
                     new Row(
-                        "See-through",
+                        StatCollector.translateToLocal("gtnhplanner.ui.settings.transparency"),
                         null,
                         Kind.SLIDER,
                         mapSeeThrough,
@@ -304,26 +309,27 @@ public final class SettingsPanel extends Widget<SettingsPanel> implements Intera
 
         out.add(
             new Section(
-                "Sound",
+                StatCollector.translateToLocal("gtnhplanner.ui.settings.sound"),
                 List.of(
                     choice(
-                        "Sounds",
+                        "gtnhplanner.ui.settings.sounds",
                         null,
                         PlannerSettings.SOUND_NAMES,
                         PlannerSettings::soundIndex,
-                        PlannerSettings::setSoundIndex).about("Sets how loud the clicks are."))));
+                        PlannerSettings::setSoundIndex)
+                            .about(StatCollector.translateToLocal("gtnhplanner.ui.settings.sounds_help")))));
 
         out.add(
             new Section(
-                "Pin list",
+                "gtnhplanner.ui.settings.pins",
                 List.of(
                     toggle(
-                        "Show the pin list",
+                        "gtnhplanner.ui.settings.show_pins",
                         key(PlannerKeys.PIN_LIST),
                         PlannerSettings::pinList,
                         PlannerSettings::setPinList),
                     new Row(
-                        "Position",
+                        "gtnhplanner.ui.settings.position",
                         null,
                         Kind.CORNER,
                         cornerNames,
@@ -335,85 +341,117 @@ public final class SettingsPanel extends Widget<SettingsPanel> implements Intera
         for (int i = 0; i < ranges.length; i++) ranges[i] = Integer.toString(PlannerSettings.AR_RANGES[i]);
         out.add(
             new Section(
-                "In the world",
+                "gtnhplanner.ui.settings.world",
                 List.of(
                     toggle(
-                        "Show the plan over the world",
+                        StatCollector.translateToLocal("gtnhplanner.ui.settings.world_plan"),
                         PlannerKeys.label(PlannerKeys.AR),
                         PlannerSettings::arLens,
-                        PlannerSettings::setArLens).about("Shows or hides everything below."),
+                        PlannerSettings::setArLens)
+                            .about(StatCollector.translateToLocal("gtnhplanner.ui.settings.world_plan_help")),
                     toggle(
-                        "Cards",
+                        StatCollector.translateToLocal("gtnhplanner.ui.settings.cards"),
                         PlannerKeys.held(PlannerKeys.FOCUS),
                         PlannerSettings::arFocus,
-                        PlannerSettings::setArFocus).about("Shows a machine's card when you look at it."),
+                        PlannerSettings::setArFocus)
+                            .about(StatCollector.translateToLocal("gtnhplanner.ui.settings.cards_help")),
                     toggle(
-                        "Machine labels",
+                        StatCollector.translateToLocal("gtnhplanner.ui.settings.machine_labels"),
                         PlannerKeys.held(PlannerKeys.LABELS),
                         PlannerSettings::arLabels,
-                        PlannerSettings::setArLabels).about("Labels each machine with its name and power."),
+                        PlannerSettings::setArLabels)
+                            .about(StatCollector.translateToLocal("gtnhplanner.ui.settings.machine_labels_help")),
                     choice(
-                        "Wire labels",
+                        StatCollector.translateToLocal("gtnhplanner.ui.settings.wire_labels"),
                         null,
                         PlannerSettings.AR_WIRE_LABEL_NAMES,
                         PlannerSettings::arWireLabels,
-                        PlannerSettings::setArWireLabels).about("Shows what each wire carries."),
+                        PlannerSettings::setArWireLabels)
+                            .about(StatCollector.translateToLocal("gtnhplanner.ui.settings.wire_labels_help")),
                     choice(
-                        "Machines",
+                        StatCollector.translateToLocal("gtnhplanner.ui.settings.machines"),
                         null,
                         PlannerSettings.AR_GHOST_NAMES,
                         PlannerSettings::arGhosts,
-                        PlannerSettings::setArGhosts).about("Sets how placed machines are drawn."),
-                    toggle("Keys list", null, PlannerSettings::arKeys, PlannerSettings::setArKeys)
-                        .about("Shows the key hints by the minimap."),
-                    choice("Range", "blocks", ranges, PlannerSettings::arRangeIndex, PlannerSettings::setArRangeIndex)
-                        .about("Hides machines farther away than this."))));
+                        PlannerSettings::setArGhosts)
+                            .about(StatCollector.translateToLocal("gtnhplanner.ui.settings.machines_help")),
+                    toggle(
+                        StatCollector.translateToLocal("gtnhplanner.ui.settings.keys_list"),
+                        null,
+                        PlannerSettings::arKeys,
+                        PlannerSettings::setArKeys)
+                            .about(StatCollector.translateToLocal("gtnhplanner.ui.settings.keys_list_help")),
+                    choice(
+                        StatCollector.translateToLocal("gtnhplanner.ui.settings.range"),
+                        StatCollector.translateToLocal("gtnhplanner.ui.settings.blocks"),
+                        ranges,
+                        PlannerSettings::arRangeIndex,
+                        PlannerSettings::setArRangeIndex)
+                            .about(StatCollector.translateToLocal("gtnhplanner.ui.settings.range_help")))));
 
         final String[] near = new String[PlannerSettings.TASK_DISTANCES.length];
         for (int i = 0; i < near.length; i++) near[i] = Integer.toString(PlannerSettings.TASK_DISTANCES[i]);
         out.add(
             new Section(
-                "Task locations",
+                StatCollector.translateToLocal("gtnhplanner.ui.settings.task_locations"),
                 List.of(
                     choice(
-                        "Locations",
+                        StatCollector.translateToLocal("gtnhplanner.ui.settings.locations"),
                         key(PlannerKeys.TASK_SHOW),
                         PlannerSettings.TASK_SHOW_NAMES,
                         PlannerSettings::taskShow,
-                        PlannerSettings::setTaskShow).about("What shows when you haven't pressed Show."),
+                        PlannerSettings::setTaskShow)
+                            .about(StatCollector.translateToLocal("gtnhplanner.ui.settings.locations_help")),
                     choice(
-                        "Distance",
-                        "blocks",
+                        StatCollector.translateToLocal("gtnhplanner.ui.settings.distance"),
+                        StatCollector.translateToLocal("gtnhplanner.ui.settings.blocks"),
                         near,
                         PlannerSettings::taskDistanceIndex,
-                        PlannerSettings::setTaskDistanceIndex).about("Sets how close you must be for When near."),
-                    toggle("Beam", null, PlannerSettings::taskBeam, PlannerSettings::setTaskBeam)
-                        .about("Stands a beam on each location."),
-                    toggle("Label", null, PlannerSettings::taskLabel, PlannerSettings::setTaskLabel)
-                        .about("Names each location with its distance."))));
+                        PlannerSettings::setTaskDistanceIndex)
+                            .about(StatCollector.translateToLocal("gtnhplanner.ui.settings.distance_help")),
+                    toggle(
+                        StatCollector.translateToLocal("gtnhplanner.ui.settings.beam"),
+                        null,
+                        PlannerSettings::taskBeam,
+                        PlannerSettings::setTaskBeam)
+                            .about(StatCollector.translateToLocal("gtnhplanner.ui.settings.beam_help")),
+                    toggle(
+                        StatCollector.translateToLocal("gtnhplanner.ui.settings.label"),
+                        null,
+                        PlannerSettings::taskLabel,
+                        PlannerSettings::setTaskLabel)
+                            .about(StatCollector.translateToLocal("gtnhplanner.ui.settings.label_help")))));
 
         out.add(
             new Section(
-                "Controls",
+                StatCollector.translateToLocal("gtnhplanner.ui.settings.controls"),
                 List.of(
                     new Row(
-                        "Controls and shortcuts",
+                        StatCollector.translateToLocal("gtnhplanner.ui.help.controls_title"),
                         null,
                         Kind.BUTTON,
-                        new String[] { "Open" },
+                        new String[] { "gtnhplanner.ui.settings.open" },
                         () -> 0,
-                        i -> com.gtnhplanner.ui.BoardScreen.openControls()).about("Opens the list of keys."),
-                    new Row("Key bindings", null, Kind.BUTTON, new String[] { "Open" }, () -> 0, i -> {
-                        final Minecraft mc = Minecraft.getMinecraft();
-                        mc.displayGuiScreen(new GuiControls(mc.currentScreen, mc.gameSettings));
-                    }).about("Opens Minecraft's controls."),
+                        i -> com.gtnhplanner.ui.BoardScreen.openControls())
+                            .about(StatCollector.translateToLocal("gtnhplanner.ui.settings.open_keys_help")),
                     new Row(
-                        "The tour",
+                        StatCollector.translateToLocal("gtnhplanner.ui.settings.bindings"),
                         null,
                         Kind.BUTTON,
-                        new String[] { "Take it" },
+                        new String[] { "gtnhplanner.ui.settings.open" },
                         () -> 0,
-                        i -> com.gtnhplanner.ui.tutorial.Tutorial.start()).about("Walks you through the planner."))));
+                        i -> {
+                            final Minecraft mc = Minecraft.getMinecraft();
+                            mc.displayGuiScreen(new GuiControls(mc.currentScreen, mc.gameSettings));
+                        }).about(StatCollector.translateToLocal("gtnhplanner.ui.settings.bindings_help")),
+                    new Row(
+                        StatCollector.translateToLocal("gtnhplanner.ui.settings.tour"),
+                        null,
+                        Kind.BUTTON,
+                        new String[] { "gtnhplanner.ui.settings.start_tour" },
+                        () -> 0,
+                        i -> com.gtnhplanner.ui.tutorial.Tutorial.start())
+                            .about(StatCollector.translateToLocal("gtnhplanner.ui.settings.tour_help")))));
         return out;
     }
 
@@ -443,7 +481,8 @@ public final class SettingsPanel extends Widget<SettingsPanel> implements Intera
 
     /** Whether a picker is too wide to sit beside its label: it goes on a line of its own under it. */
     private static boolean stacked(final Row row) {
-        return row.kind() == Kind.CHOICE && RIGHT - choicesWidth(row) < SIDE + 10 + Hyb.width(row.label()) + 8;
+        return row.kind() == Kind.CHOICE
+            && RIGHT - choicesWidth(row) < SIDE + 10 + Hyb.width(StatCollector.translateToLocal(row.label())) + 8;
     }
 
     private static int stackedH(final Row row) {
@@ -492,7 +531,8 @@ public final class SettingsPanel extends Widget<SettingsPanel> implements Intera
     /** Whether the showing section has a picture of what it changes, and the board has room for it. */
     private boolean previewing() {
         final String name = section().name();
-        return (name.equals("In the world") || name.equals("Minimap")) && PlannerScale.width() >= W + PREVIEW_W + 8;
+        return (name.equals("gtnhplanner.ui.settings.world") || name.equals("gtnhplanner.ui.settings.minimap"))
+            && PlannerScale.width() >= W + PREVIEW_W + 8;
     }
 
     /** The box's width: its settings, and a picture beside them when the section has one. */
@@ -524,7 +564,7 @@ public final class SettingsPanel extends Widget<SettingsPanel> implements Intera
             case SLIDER -> new int[] { RIGHT - VALUE_W - 6 - TRACK_W, y + 4, TRACK_W, ROW - 8 };
             case CORNER -> new int[] { RIGHT - SCREEN_W, y + (ROW - SCREEN_H) / 2, SCREEN_W, SCREEN_H };
             case BUTTON -> {
-                final int w = Hyb.width(row.names()[0]) + 16;
+                final int w = Hyb.width(StatCollector.translateToLocal(row.names()[0])) + 16;
                 yield new int[] { RIGHT - w, y + (ROW - CHOICE_H) / 2, w, CHOICE_H };
             }
         };
@@ -536,7 +576,7 @@ public final class SettingsPanel extends Widget<SettingsPanel> implements Intera
 
     private static int choicesWidth(final Row row) {
         int w = 1;
-        for (final String n : row.names()) w += choiceWidth(n) + 1;
+        for (final String n : row.names()) w += choiceWidth(StatCollector.translateToLocal(n)) + 1;
         return w;
     }
 
@@ -551,8 +591,8 @@ public final class SettingsPanel extends Widget<SettingsPanel> implements Intera
                 ch };
         }
         int x = c[0] + 1;
-        for (int k = 0; k < i; k++) x += choiceWidth(row.names()[k]) + 1;
-        return new int[] { x, c[1] + 1, choiceWidth(row.names()[i]), c[3] - 2 };
+        for (int k = 0; k < i; k++) x += choiceWidth(StatCollector.translateToLocal(row.names()[k])) + 1;
+        return new int[] { x, c[1] + 1, choiceWidth(StatCollector.translateToLocal(row.names()[i])), c[3] - 2 };
     }
 
     private static boolean in(final int[] r, final int x, final int y) {
@@ -571,7 +611,7 @@ public final class SettingsPanel extends Widget<SettingsPanel> implements Intera
         final List<Row> rows = section().rows();
         for (int i = 0; i < rows.size(); i++) if (rows.get(i)
             .label()
-            .contains(label)) return i;
+            .equals(label)) return i;
         return -1;
     }
 
@@ -607,7 +647,7 @@ public final class SettingsPanel extends Widget<SettingsPanel> implements Intera
     /** What a setting shows now, by its name, in whichever section; null for none. */
     public String value(final String label) {
         for (final Section s : sections) for (final Row r : s.rows()) if (r.label()
-            .contains(label)) return r.value();
+            .equals(label)) return r.value();
         return null;
     }
 
@@ -635,7 +675,7 @@ public final class SettingsPanel extends Widget<SettingsPanel> implements Intera
         final List<Row> rows = section().rows();
 
         // The title, and the key that closes the box.
-        Hyb.text("Settings", 10, (TITLE - 8) / 2f + 1, Hyb.INK);
+        Hyb.text(StatCollector.translateToLocal("gtnhplanner.ui.settings.title"), 10, (TITLE - 8) / 2f + 1, Hyb.INK);
         final int[] close = closeRect();
         final boolean closeHot = in(close, mx, my);
         if (closeHot) Hyb.rect(close[0], close[1], close[2], close[3], CONTROL_HOVER);
@@ -658,8 +698,9 @@ public final class SettingsPanel extends Widget<SettingsPanel> implements Intera
             if (picked || hot) Hyb.rect(r[0], r[1], r[2], r[3], picked ? SIDE_PICKED : SIDE_HOVER);
             if (picked) Hyb.rect(r[0], r[1], 2, r[3], Hyb.GOLD);
             Hyb.text(
-                sections.get(i)
-                    .name(),
+                StatCollector.translateToLocal(
+                    sections.get(i)
+                        .name()),
                 r[0] + 9,
                 r[1] + (SIDE_ROW - 8) / 2f + 1,
                 picked || hot ? Hyb.INK : Hyb.MUTED);
@@ -682,8 +723,8 @@ public final class SettingsPanel extends Widget<SettingsPanel> implements Intera
                     ABOUT_SCALE,
                     Hyb.MUTED);
             }
-            Hyb.text(row.label(), SIDE + 10, y + (ROW - 8) / 2f + 1, Hyb.INK);
-            final int hintX = SIDE + 10 + Hyb.width(row.label()) + 5;
+            Hyb.text(StatCollector.translateToLocal(row.label()), SIDE + 10, y + (ROW - 8) / 2f + 1, Hyb.INK);
+            final int hintX = SIDE + 10 + Hyb.width(StatCollector.translateToLocal(row.label())) + 5;
             if (row.hint() != null
                 && hintX + Hyb.width(row.hint()) + 6 <= (stacked(row) ? RIGHT : controlRect(row, y)[0]))
                 Hyb.text(row.hint(), hintX, y + (ROW - 8) / 2f + 1, Hyb.MUTED);
@@ -694,7 +735,7 @@ public final class SettingsPanel extends Widget<SettingsPanel> implements Intera
             Hyb.rect(W, TITLE + 1, 1, h - TITLE - 2, CardPaint.HAIR);
             final int px = W + 8, py = TITLE + PAD + 2, pw = PREVIEW_W - 16, ph = h - TITLE - 2 * PAD - 4;
             if (section().name()
-                .equals("Minimap")) SettingsPreview.minimap(px, py, pw, ph);
+                .equals("gtnhplanner.ui.settings.minimap")) SettingsPreview.minimap(px, py, pw, ph);
             else SettingsPreview.world(px, py, pw, ph);
         }
     }
@@ -725,7 +766,7 @@ public final class SettingsPanel extends Widget<SettingsPanel> implements Intera
                     final boolean picked = row.kind() == Kind.CHOICE && i == at, hot = in(r, mx, my);
                     Hyb.rect(r[0], r[1], r[2], r[3], picked ? CONTROL_PICKED : hot ? CONTROL_HOVER : CONTROL);
                     Hyb.textCentered(
-                        row.names()[i],
+                        StatCollector.translateToLocal(row.names()[i]),
                         r[0] + r[2] / 2f,
                         r[1] + (r[3] - 8) / 2f + 1,
                         picked || hot || row.kind() == Kind.BUTTON ? Hyb.INK : Hyb.MUTED);
@@ -739,7 +780,7 @@ public final class SettingsPanel extends Widget<SettingsPanel> implements Intera
                 final boolean hot = dragging == row || in(c, mx, my);
                 Hyb.rect(kx, c[1], 6, c[3], CardPaint.EDGE);
                 Hyb.rect(kx + 1, c[1] + 1, 4, c[3] - 2, hot ? 0xFFFFFFFF : Hyb.INK);
-                Hyb.textRight(row.value(), RIGHT, y + (ROW - 8) / 2f + 1, Hyb.INK);
+                Hyb.textRight(StatCollector.translateToLocal(row.value()), RIGHT, y + (ROW - 8) / 2f + 1, Hyb.INK);
             }
             case CORNER -> {
                 // A little screen with a key in each corner; the minimap's lit.
@@ -750,7 +791,7 @@ public final class SettingsPanel extends Widget<SettingsPanel> implements Intera
                     final boolean hot = in(r, mx, my) || i != at && in(c, mx, my) && nearest(row, y, mx, my) == i;
                     Hyb.rect(r[0], r[1], r[2], r[3], i == at ? Hyb.GOLD : hot ? 0xFF6A6D76 : TRACK);
                 }
-                Hyb.textRight(row.value(), c[0] - 6, y + (ROW - 8) / 2f + 1, Hyb.MUTED);
+                Hyb.textRight(StatCollector.translateToLocal(row.value()), c[0] - 6, y + (ROW - 8) / 2f + 1, Hyb.MUTED);
             }
         }
     }
@@ -891,7 +932,7 @@ public final class SettingsPanel extends Widget<SettingsPanel> implements Intera
             case CHOICE, CORNER -> {
                 // The Sounds row clicks at its new loudness.
                 if (row.label()
-                    .equals("Sounds")) Hyb.click();
+                    .equals("gtnhplanner.ui.settings.sounds")) Hyb.click();
                 else Sfx.TICK.play(up ? 1.12f : 0.9f);
             }
             case BUTTON -> {}

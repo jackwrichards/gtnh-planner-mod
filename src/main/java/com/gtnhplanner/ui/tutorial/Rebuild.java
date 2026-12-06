@@ -13,6 +13,7 @@ import java.util.UUID;
 import java.util.function.Supplier;
 
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.StatCollector;
 
 import com.gtnhplanner.data.flowchart.Drawer;
 import com.gtnhplanner.data.flowchart.Edge;
@@ -352,8 +353,8 @@ final class Rebuild {
             .run(() -> snapshot(before))
             .click(button)
             .until(PlanMenu.INSTANCE::isOpen, 2000)
-            .hover(Targets.planMenuRow("New plan"), 250)
-            .click(Targets.planMenuRow("New plan"))
+            .hover(Targets.planMenuRow(StatCollector.translateToLocal("gtnhplanner.ui.tabs.new_plan")), 250)
+            .click(Targets.planMenuRow(StatCollector.translateToLocal("gtnhplanner.ui.tabs.new_plan")))
             .until(() -> machineRow.rect() != null || Targets.board() != null, 2000)
             .when(() -> machineRow.rect() != null, Steps.seq(Steps.hover(machineRow, 250), Steps.click(machineRow)))
             .when(() -> Targets.board() == null && PlanMenu.INSTANCE.isOpen(), Steps.click(Targets.planMenuRow("")))
@@ -666,7 +667,7 @@ final class Rebuild {
             () -> DRAWERS.get(d.getId()) != null,
             Steps.seq(
                 Steps.clickOpens(drawerPart(d.getId(), DrawerCard.Part.RULE), 0),
-                Steps.click(Targets.popupRow(DrawerCard.TO_TRASH)),
+                Steps.click(Targets.popupRow(StatCollector.translateToLocal(DrawerCard.TO_TRASH))),
                 Steps.pause(250)));
         b.pause(150 + rnd.nextInt(350));
     }

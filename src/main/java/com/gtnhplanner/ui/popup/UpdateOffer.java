@@ -1,5 +1,7 @@
 package com.gtnhplanner.ui.popup;
 
+import net.minecraft.util.StatCollector;
+
 import com.cleanroommc.modularui.api.widget.Interactable;
 import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.screen.viewport.ModularGuiContext;
@@ -18,7 +20,8 @@ import com.gtnhplanner.ui.theme.Hyb;
 public final class UpdateOffer extends Widget<UpdateOffer> implements Interactable {
 
     private static final int W = 280, H = 94, PAD = 10, KEY_H = 18;
-    private static final String OPEN = "Open the release page", LATER = "Not now";
+    private final String openLabel = StatCollector.translateToLocal("gtnhplanner.ui.update.open_release"),
+        laterLabel = StatCollector.translateToLocal("gtnhplanner.ui.actions.not_now");
 
     /** Offered this game already: once is enough, whatever the answer. */
     private static boolean offered;
@@ -62,12 +65,12 @@ public final class UpdateOffer extends Widget<UpdateOffer> implements Interactab
     }
 
     private int[] openRect() {
-        final int w = Hyb.width(OPEN) + 20;
+        final int w = Hyb.width(openLabel) + 20;
         return new int[] { W - PAD - w, H - PAD - KEY_H, w, KEY_H };
     }
 
     private int[] laterRect() {
-        final int w = Hyb.width(LATER) + 16;
+        final int w = Hyb.width(laterLabel) + 16;
         return new int[] { openRect()[0] - 6 - w, H - PAD - KEY_H, w, KEY_H };
     }
 
@@ -81,7 +84,7 @@ public final class UpdateOffer extends Widget<UpdateOffer> implements Interactab
             my = isHovering() ? getContext().getAbsMouseY() - getArea().y : -1;
         Hyb.text(Hyb.fit("GTNH Planner " + release.tag() + " is out", W - 2 * PAD), PAD, PAD, Hyb.INK);
         Hyb.text(Hyb.fit("You have " + UpdateCheck.current() + ".", W - 2 * PAD), PAD, PAD + 14, Hyb.MUTED);
-        Hyb.text("The new jar is on its release page.", PAD, PAD + 26, Hyb.MUTED);
+        Hyb.text(StatCollector.translateToLocal("gtnhplanner.ui.update.release_hint"), PAD, PAD + 26, Hyb.MUTED);
         final int[] later = laterRect(), open = openRect();
         final boolean laterHot = in(later, mx, my), openHot = in(open, mx, my);
         Hyb.bevel(
@@ -94,11 +97,11 @@ public final class UpdateOffer extends Widget<UpdateOffer> implements Interactab
             Hyb.KEY_LO,
             0,
             1);
-        Hyb.textCentered(LATER, later[0] + later[2] / 2f, later[1] + 5, Hyb.INK);
+        Hyb.textCentered(laterLabel, later[0] + later[2] / 2f, later[1] + 5, Hyb.INK);
         Hyb.rect(open[0], open[1], open[2], open[3], openHot ? 0xFF38E1F5 : 0xFF22D3EE);
         Hyb.rect(open[0], open[1], open[2], 1, 0x66FFFFFF);
         com.cleanroommc.modularui.drawable.GuiDraw
-            .drawText(OPEN, open[0] + (open[2] - Hyb.width(OPEN)) / 2f, open[1] + 5, 1f, 0xFF0B1A1E, false);
+            .drawText(openLabel, open[0] + (open[2] - Hyb.width(openLabel)) / 2f, open[1] + 5, 1f, 0xFF0B1A1E, false);
     }
 
     @Override

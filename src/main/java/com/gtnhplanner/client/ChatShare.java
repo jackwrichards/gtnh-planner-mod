@@ -24,6 +24,7 @@ import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
+import net.minecraft.util.StatCollector;
 import net.minecraftforge.client.event.ClientChatReceivedEvent;
 
 import com.gtnhplanner.GtnhPlanner;
@@ -99,8 +100,10 @@ public final class ChatShare {
     @Nullable
     public static String send(final Graph graph) {
         final Minecraft mc = Minecraft.getMinecraft();
-        if (mc.theWorld == null || mc.thePlayer == null) return "Join a world to share a plan in chat";
-        if (!NEIClientConfig.hasSMPCounterPart()) return "This server can't pass plans through chat";
+        if (mc.theWorld == null || mc.thePlayer == null)
+            return StatCollector.translateToLocal("gtnhplanner.share.chat.join_world");
+        if (!NEIClientConfig.hasSMPCounterPart())
+            return StatCollector.translateToLocal("gtnhplanner.share.chat.server_unsupported");
         final String name = nameOf(graph);
         final String data = Serializer.encodeShared(graph);
         final ItemStack paper = paper(name);
@@ -109,11 +112,13 @@ public final class ChatShare {
                 .toNBT();
             payload.setString(DATA_KEY, data);
             payload.setString(NAME_KEY, name);
-            if (bytes(payload) > MAX_PAYLOAD_BYTES) return "This plan is too big for chat: copy its code instead";
+            if (bytes(payload) > MAX_PAYLOAD_BYTES)
+                return StatCollector.translateToLocal("gtnhplanner.share.chat.too_big");
             NEIClientUtils.sendChatItemLink(payload);
             return null;
         }
-        if (data.length() > MAX_ITEM_PLAN_CHARS) return "This plan is too big for chat: copy its code instead";
+        if (data.length() > MAX_ITEM_PLAN_CHARS)
+            return StatCollector.translateToLocal("gtnhplanner.share.chat.too_big");
         paper.getTagCompound()
             .setString(DATA_KEY, data);
         try {
@@ -122,7 +127,7 @@ public final class ChatShare {
             return null;
         } catch (final ReflectiveOperationException e) {
             GtnhPlanner.LOG.warn("[compat] this NEI cannot link items in chat", e);
-            return "This NEI can't pass plans through chat";
+            return StatCollector.translateToLocal("gtnhplanner.share.chat.nei_unsupported");
         }
     }
 
@@ -158,7 +163,8 @@ public final class ChatShare {
 
     /** The line players with the planner see: who shared which plan, the name a link that opens it. */
     private static IChatComponent line(final String sender, final String name, final String key) {
-        final IChatComponent hover = new ChatComponentText("Click to open it in your planner");
+        final IChatComponent hover = new ChatComponentText(
+            StatCollector.translateToLocal("gtnhplanner.share.chat.click_to_open"));
         final IChatComponent link = new ChatComponentText("[" + name + "]");
         link.getChatStyle()
             .setColor(EnumChatFormatting.AQUA)
@@ -178,7 +184,7 @@ public final class ChatShare {
     @Nullable
     public static String open(final String key) {
         final Shared shared = SHARED.get(key);
-        if (shared == null) return "That plan is gone: ask for it again";
+        if (shared == null) return StatCollector.translateToLocal("gtnhplanner.share.chat.gone");
         final Plan plans = Plan.getInstance();
         final int already = indexOf(plans, shared.opened);
         if (already >= 0) {
@@ -191,7 +197,7 @@ public final class ChatShare {
             graph = Serializer.decode(shared.data);
         } catch (final RuntimeException e) {
             GtnhPlanner.LOG.warn("Could not read a plan shared in chat", e);
-            return "That plan could not be read";
+            return StatCollector.translateToLocal("gtnhplanner.share.chat.unreadable");
         }
         if (graph.getName() == null || graph.getName()
             .isBlank()) graph.setName(shared.name);

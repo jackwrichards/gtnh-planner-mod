@@ -8,6 +8,7 @@ import javax.annotation.Nullable;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.util.StatCollector;
 
 import org.lwjgl.opengl.GL11;
 
@@ -49,7 +50,8 @@ public final class FeedbackPanel extends ParentWidget<FeedbackPanel> implements 
     private static final int CONTROL = 0xFF2A2C31, CONTROL_HOVER = 0xFF33363C, CYAN = 0xFF22D3EE, WELL = 0xFF16171A,
         DISCORD = 0xFF8EA1FF;
     private static final int[] MOOD_INK = { 0xFF5EE9B5, 0xFFE7C35A, 0xFFE57373 };
-    private static final String[] KINDS = { "Bug", "Idea", "Help" };
+    private static final String[] KINDS = { "gtnhplanner.ui.feedback.bug", "gtnhplanner.ui.feedback.idea",
+        "gtnhplanner.ui.feedback.help" };
 
     private final BoardSession session;
     private final BoardCanvas canvas;
@@ -139,15 +141,15 @@ public final class FeedbackPanel extends ParentWidget<FeedbackPanel> implements 
 
     private int[] kindRect(final int i) {
         int total = 0;
-        for (final String k : KINDS) total += chipW(k);
+        for (final String k : KINDS) total += chipW(StatCollector.translateToLocal(k));
         total += 2 * 8;
         int x = (W - total) / 2;
-        for (int k = 0; k < i; k++) x += chipW(KINDS[k]) + 8;
-        return new int[] { x, KINDS_Y, chipW(KINDS[i]), CHIP_H };
+        for (int k = 0; k < i; k++) x += chipW(StatCollector.translateToLocal(KINDS[k])) + 8;
+        return new int[] { x, KINDS_Y, chipW(StatCollector.translateToLocal(KINDS[i])), CHIP_H };
     }
 
     private int[] discordRect() {
-        final String s = "Open Discord";
+        final String s = StatCollector.translateToLocal("gtnhplanner.ui.feedback.open_discord");
         return new int[] { W - PAD - Hyb.width(s), PROMPT_Y, Hyb.width(s), 9 };
     }
 
@@ -180,7 +182,7 @@ public final class FeedbackPanel extends ParentWidget<FeedbackPanel> implements 
     public void draw(final ModularGuiContext context, final WidgetThemeEntry<?> widgetTheme) {
         final boolean hovering = isHovering();
         final int mx = hovering ? mouseX() : -1, my = hovering ? mouseY() : -1;
-        Hyb.text("Send feedback", PAD, (TITLE - 8) / 2f + 1, Hyb.INK);
+        Hyb.text(StatCollector.translateToLocal("gtnhplanner.ui.feedback.title"), PAD, (TITLE - 8) / 2f + 1, Hyb.INK);
         final int[] close = closeRect();
         final boolean closeHot = in(close, mx, my);
         if (closeHot) Hyb.rect(close[0], close[1], close[2], close[3], CONTROL_HOVER);
@@ -204,19 +206,27 @@ public final class FeedbackPanel extends ParentWidget<FeedbackPanel> implements 
             final int colour = kindColour(i);
             chip(r, colour, picked, hot);
             kindIcon(i, r[0] + 7, r[1] + 4, picked || hot ? colour : Hyb.mix(colour, CONTROL, 0.75f));
-            Hyb.text(KINDS[i], r[0] + 7 + 10 + 5, r[1] + 5, picked || hot ? Hyb.INK : Hyb.MUTED);
+            Hyb.text(
+                StatCollector.translateToLocal(KINDS[i]),
+                r[0] + 7 + 10 + 5,
+                r[1] + 5,
+                picked || hot ? Hyb.INK : Hyb.MUTED);
         }
         // What to write, and for help, the Discord first.
         final String prompt = switch (kind) {
-            case BUG -> crash != null ? "What were you doing when it crashed?"
-                : "What happened, and what did you expect?";
-            case IDEA -> "What would make the planner better?";
-            case HELP -> "Quick questions do well on the Discord.";
+            case BUG -> crash != null ? StatCollector.translateToLocal("gtnhplanner.ui.feedback.crash_prompt")
+                : StatCollector.translateToLocal("gtnhplanner.ui.feedback.bug_prompt");
+            case IDEA -> StatCollector.translateToLocal("gtnhplanner.ui.feedback.idea_prompt");
+            case HELP -> StatCollector.translateToLocal("gtnhplanner.ui.feedback.discord_hint");
         };
         Hyb.text(prompt, PAD, PROMPT_Y, Hyb.MUTED);
         if (kind == Reports.Kind.HELP) {
             final int[] d = discordRect();
-            Hyb.text("Open Discord", d[0], d[1], in(d, mx, my) ? 0xFFFFFFFF : DISCORD);
+            Hyb.text(
+                StatCollector.translateToLocal("gtnhplanner.ui.feedback.open_discord"),
+                d[0],
+                d[1],
+                in(d, mx, my) ? 0xFFFFFFFF : DISCORD);
         }
         Hyb.rect(PAD, AREA_Y, W - 2 * PAD, AREA_H, CardPaint.EDGE);
         Hyb.rect(PAD + 1, AREA_Y + 1, W - 2 * PAD - 2, AREA_H - 2, WELL);
@@ -225,7 +235,9 @@ public final class FeedbackPanel extends ParentWidget<FeedbackPanel> implements 
         for (int i = 0; i < Math.min(2, lines.size()); i++) Hyb.text(lines.get(i), PAD, SENDS_Y + i * 10, 0xFFB8BAC2);
         // Where it goes, and the key.
         Hyb.text(
-            Hyb.fit(error != null ? error : "It becomes a public issue on GitHub.", W - 2 * PAD - 72),
+            Hyb.fit(
+                error != null ? error : StatCollector.translateToLocal("gtnhplanner.ui.feedback.public_issue"),
+                W - 2 * PAD - 72),
             PAD,
             KEY_Y + 5,
             error != null ? Hyb.AMBER_INK : 0xFF6A6C74);
@@ -233,7 +245,7 @@ public final class FeedbackPanel extends ParentWidget<FeedbackPanel> implements 
         final boolean hot = !sending && in(s, mx, my);
         Hyb.rect(s[0], s[1], s[2], s[3], sending ? 0xFF1E6B78 : hot ? 0xFF38E1F5 : CYAN);
         Hyb.rect(s[0], s[1], s[2], 1, 0x66FFFFFF);
-        final String label = sending ? "Sending..." : "Send";
+        final String label = sending ? "Sending..." : StatCollector.translateToLocal("gtnhplanner.ui.feedback.send");
         com.cleanroommc.modularui.drawable.GuiDraw
             .drawText(label, s[0] + (s[2] - Hyb.width(label)) / 2f, s[1] + 5, 1f, 0xFF0B1A1E, false);
     }
@@ -243,8 +255,8 @@ public final class FeedbackPanel extends ParentWidget<FeedbackPanel> implements 
         final List<String> parts = new ArrayList<>();
         final Graph g = plan();
         if (g != null) parts.add("the open plan '" + g.getName() + "'");
-        parts.add("the game log");
-        if (crash != null) parts.add("the crash report");
+        parts.add(StatCollector.translateToLocal("gtnhplanner.ui.feedback.log"));
+        if (crash != null) parts.add(StatCollector.translateToLocal("gtnhplanner.ui.feedback.crash_report"));
         final String last = parts.remove(parts.size() - 1);
         return "Sent with it: " + (parts.isEmpty() ? last : String.join(", ", parts) + " and " + last) + ".";
     }
@@ -270,9 +282,15 @@ public final class FeedbackPanel extends ParentWidget<FeedbackPanel> implements 
     private void drawSent(final int mx, final int my) {
         final int size = FACE * 3;
         face(0, (W - size) / 2, TITLE + 20, true, false, 3);
-        Hyb.textCentered("Thanks! It's sent.", W / 2f, TITLE + 20 + size + 14, Hyb.INK);
+        Hyb.textCentered(
+            StatCollector.translateToLocal("gtnhplanner.ui.feedback.sent"),
+            W / 2f,
+            TITLE + 20 + size + 14,
+            Hyb.INK);
         Hyb.textCentered("Issue #" + sent.number() + " on GitHub", W / 2f, TITLE + 20 + size + 28, Hyb.MUTED);
-        final String[] labels = { "Open it", "Copy link", "Done" };
+        final String[] labels = { StatCollector.translateToLocal("gtnhplanner.ui.feedback.open"),
+            StatCollector.translateToLocal("gtnhplanner.ui.feedback.copy_link"),
+            StatCollector.translateToLocal("gtnhplanner.ui.account.done") };
         for (int i = 0; i < 3; i++) {
             final int[] k = sentKey(i);
             final boolean hot = in(k, mx, my);
@@ -447,7 +465,7 @@ public final class FeedbackPanel extends ParentWidget<FeedbackPanel> implements 
 
     private void send() {
         if (title().isEmpty()) {
-            error = "Write a line about it first";
+            error = StatCollector.translateToLocal("gtnhplanner.ui.feedback.text_required");
             return;
         }
         error = null;

@@ -5,6 +5,8 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 
+import net.minecraft.util.StatCollector;
+
 import com.cleanroommc.modularui.api.UpOrDown;
 import com.cleanroommc.modularui.api.widget.Interactable;
 import com.cleanroommc.modularui.drawable.Stencil;
@@ -218,8 +220,10 @@ final class PlanTabs extends Widget<PlanTabs> implements Interactable {
 
     /** Where someone has the plan open. */
     private static String where(final Peers.Face f) {
-        if (f.inGame() && f.inBrowser()) return "In game and in a browser";
-        return f.inGame() ? "In game" : "In a browser";
+        if (f.inGame() && f.inBrowser())
+            return StatCollector.translateToLocal("gtnhplanner.ui.tabs.in_game_and_browser");
+        return f.inGame() ? StatCollector.translateToLocal("gtnhplanner.ui.tabs.in_game")
+            : StatCollector.translateToLocal("gtnhplanner.ui.tabs.in_browser");
     }
 
     // endregion
@@ -235,18 +239,19 @@ final class PlanTabs extends Widget<PlanTabs> implements Interactable {
 
     private static String statusText(final CloudSession s) {
         return switch (s.status()) {
-            case LIVE -> "Live";
-            case CONNECTING -> "Connecting";
-            case OFFLINE -> s.editsWaiting() ? "Offline: edits kept" : "Offline";
+            case LIVE -> StatCollector.translateToLocal("gtnhplanner.ui.tabs.live");
+            case CONNECTING -> StatCollector.translateToLocal("gtnhplanner.ui.tabs.connecting");
+            case OFFLINE -> s.editsWaiting() ? StatCollector.translateToLocal("gtnhplanner.ui.tabs.offline_kept")
+                : StatCollector.translateToLocal("gtnhplanner.ui.tabs.offline");
         };
     }
 
     private static String statusTip(final CloudSession s) {
         return switch (s.status()) {
-            case LIVE -> "Every edit is saved to your account";
-            case CONNECTING -> "Reaching your account";
-            case OFFLINE -> s.editsWaiting() ? "Your edits are kept here until you are back online"
-                : "Not connected to your account";
+            case LIVE -> StatCollector.translateToLocal("gtnhplanner.ui.tabs.saved_to_account");
+            case CONNECTING -> StatCollector.translateToLocal("gtnhplanner.ui.tabs.connect_account");
+            case OFFLINE -> s.editsWaiting() ? StatCollector.translateToLocal("gtnhplanner.ui.tabs.kept_locally")
+                : StatCollector.translateToLocal("gtnhplanner.ui.tabs.account_disconnected");
         };
     }
 
@@ -654,24 +659,51 @@ final class PlanTabs extends Widget<PlanTabs> implements Interactable {
         final int sx = getArea().x + Math.max(0, t.x()), sy = getArea().y + getArea().height + 2;
         if (t.slot() < 0) {
             final List<PickList.Entry> rows = new ArrayList<>();
-            rows.add(new PickList.Entry(null, "New plan", "", Hyb.INK, false, session::addSlot));
-            rows.add(
-                new PickList.Entry(null, "New task board", "a plan of tasks", Hyb.INK, false, session::addTaskBoard));
-            rows.add(new PickList.Entry(null, "Open a plan...", "My plans", Hyb.INK, false, session::openMyPlans));
-            rows.add(new PickList.Entry(null, "Paste plan", "a plan link or code", Hyb.INK, false, session::pastePlan));
             rows.add(
                 new PickList.Entry(
                     null,
-                    "Open plan file...",
-                    "saved plans and pictures",
+                    StatCollector.translateToLocal("gtnhplanner.ui.tabs.new_plan"),
+                    "",
+                    Hyb.INK,
+                    false,
+                    session::addSlot));
+            rows.add(
+                new PickList.Entry(
+                    null,
+                    StatCollector.translateToLocal("gtnhplanner.ui.tabs.new_task_board"),
+                    StatCollector.translateToLocal("gtnhplanner.ui.tabs.task_board_hint"),
+                    Hyb.INK,
+                    false,
+                    session::addTaskBoard));
+            rows.add(
+                new PickList.Entry(
+                    null,
+                    StatCollector.translateToLocal("gtnhplanner.ui.tabs.open_plan"),
+                    StatCollector.translateToLocal("gtnhplanner.ui.tabs.my_plans"),
+                    Hyb.INK,
+                    false,
+                    session::openMyPlans));
+            rows.add(
+                new PickList.Entry(
+                    null,
+                    StatCollector.translateToLocal("gtnhplanner.ui.tabs.paste_plan"),
+                    StatCollector.translateToLocal("gtnhplanner.ui.tabs.paste_plan_hint"),
+                    Hyb.INK,
+                    false,
+                    session::pastePlan));
+            rows.add(
+                new PickList.Entry(
+                    null,
+                    StatCollector.translateToLocal("gtnhplanner.ui.tabs.open_plan_file"),
+                    StatCollector.translateToLocal("gtnhplanner.ui.tabs.open_file_hint"),
                     Hyb.INK,
                     false,
                     () -> com.gtnhplanner.ui.popup.PlanFileMenu.open(session, getPanel(), sx, sy)));
             rows.add(
                 new PickList.Entry(
                     null,
-                    "Browse Community",
-                    "plans others posted",
+                    StatCollector.translateToLocal("gtnhplanner.ui.tabs.browse_community"),
+                    StatCollector.translateToLocal("gtnhplanner.ui.tabs.community_hint"),
                     Hyb.INK,
                     false,
                     session::openLibrary));
@@ -696,36 +728,41 @@ final class PlanTabs extends Widget<PlanTabs> implements Interactable {
         final List<PickList.Entry> rows = new ArrayList<>();
         rows.add(
             PickList.Entry.of(
-                "Rename",
+                StatCollector.translateToLocal("gtnhplanner.ui.rename"),
                 () -> Popup.open(
                     getPanel(),
-                    TextPopup.create("Plan name", g.getName(), name -> session.renameSlot(slot, name)),
+                    TextPopup.create(
+                        StatCollector.translateToLocal("gtnhplanner.ui.tabs.plan_name"),
+                        g.getName(),
+                        name -> session.renameSlot(slot, name)),
                     sx,
                     sy)));
         rows.add(
             new PickList.Entry(
                 null,
-                "Copy plan code",
-                "to paste or share",
+                StatCollector.translateToLocal("gtnhplanner.ui.tabs.copy_code"),
+                StatCollector.translateToLocal("gtnhplanner.ui.tabs.copy_code_hint"),
                 Hyb.INK,
                 false,
                 () -> session.copyPlan(slot)));
-        rows.add(PickList.Entry.of("Make a copy", () -> session.copySlot(slot)));
+        rows.add(
+            PickList.Entry
+                .of(StatCollector.translateToLocal("gtnhplanner.ui.tabs.duplicate"), () -> session.copySlot(slot)));
         rows.addAll(com.gtnhplanner.ui.library.AccountForms.shareRows(getPanel(), session, g));
         if (canClose()) {
             rows.add(
                 new PickList.Entry(
                     null,
-                    "Close tab",
-                    "kept in My plans",
+                    StatCollector.translateToLocal("gtnhplanner.ui.tabs.close"),
+                    StatCollector.translateToLocal("gtnhplanner.ui.tabs.saved"),
                     Hyb.INK,
                     false,
                     () -> session.closeSlot(slot)));
             rows.add(
                 new PickList.Entry(
                     null,
-                    "Close other tabs",
-                    "kept in My plans",
+                    StatCollector.translateToLocal("gtnhplanner.ui.tabs.close_others"),
+                    StatCollector.translateToLocal("gtnhplanner.ui.tabs.saved"),
                     Hyb.INK,
                     false,
                     () -> session.closeOtherSlots(slot)));
@@ -733,7 +770,8 @@ final class PlanTabs extends Widget<PlanTabs> implements Interactable {
         rows.add(
             new PickList.Entry(
                 null,
-                session.shared(g) ? "Leave plan" : "Delete plan",
+                session.shared(g) ? StatCollector.translateToLocal("gtnhplanner.ui.tabs.leave")
+                    : StatCollector.translateToLocal("gtnhplanner.ui.tabs.delete"),
                 "",
                 Hyb.RED_INK,
                 false,
@@ -751,8 +789,8 @@ final class PlanTabs extends Widget<PlanTabs> implements Interactable {
         if (face != null) return face;
         final Tab t = tabAtMouse();
         if (t == null) return null;
-        if (t.slot() < 0) return List.of("New plan, or open an existing one");
-        if (onClose(t)) return List.of("Close tab (the plan is kept in My plans)");
+        if (t.slot() < 0) return List.of(StatCollector.translateToLocal("gtnhplanner.ui.tabs.new_or_open"));
+        if (onClose(t)) return List.of(StatCollector.translateToLocal("gtnhplanner.ui.tabs.close_hint"));
         return List.of(
             session.slots()
                 .get(t.slot())

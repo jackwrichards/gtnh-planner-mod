@@ -6,6 +6,8 @@ import java.util.UUID;
 
 import javax.annotation.Nullable;
 
+import net.minecraft.util.StatCollector;
+
 import org.jetbrains.annotations.NotNull;
 
 import com.cleanroommc.modularui.api.UpOrDown;
@@ -189,17 +191,25 @@ public final class GroupCard extends Widget<GroupCard> implements Interactable, 
         final BoardGroup g = group();
         if (g == null) return null;
         final Part part = partAt(localX(), localY());
-        if (part == Part.KEY) return Tip.of(g.isCollapsed() ? "Expand" : "Collapse")
-            .action(Tip.Input.LEFT, g.isCollapsed() ? "Expand" : "Collapse");
+        if (part == Part.KEY) return Tip
+            .of(
+                g.isCollapsed() ? StatCollector.translateToLocal("gtnhplanner.ui.group.expand")
+                    : StatCollector.translateToLocal("gtnhplanner.ui.group.collapse"))
+            .action(
+                Tip.Input.LEFT,
+                g.isCollapsed() ? StatCollector.translateToLocal("gtnhplanner.ui.group.expand")
+                    : StatCollector.translateToLocal("gtnhplanner.ui.group.collapse"));
         final String count = GroupPaint.machinesText(summary().machines());
         final Tip tip = Tip.of(g.getName());
         if (!count.isEmpty()) tip.sub(count);
-        if (part == Part.GRIP) return tip.action(Tip.Input.DRAG, "Resize the group");
-        return tip.action(Tip.Input.DRAG, "Move the group")
+        if (part == Part.GRIP)
+            return tip.action(Tip.Input.DRAG, StatCollector.translateToLocal("gtnhplanner.ui.group.resize"));
+        return tip.action(Tip.Input.DRAG, StatCollector.translateToLocal("gtnhplanner.ui.group.move"))
             .action(
                 Tip.Input.LEFT,
-                g.isCollapsed() ? "Rename on the name, expand with a double-click" : "Rename (on the name)")
-            .action(Tip.Input.RIGHT, "Group menu");
+                g.isCollapsed() ? StatCollector.translateToLocal("gtnhplanner.ui.group.name_tip")
+                    : StatCollector.translateToLocal("gtnhplanner.ui.group.rename"))
+            .action(Tip.Input.RIGHT, StatCollector.translateToLocal("gtnhplanner.ui.group.menu"));
     }
 
     // endregion
@@ -260,7 +270,7 @@ public final class GroupCard extends Widget<GroupCard> implements Interactable, 
         Popup.open(
             session.panel(),
             TextPopup.create(
-                "Group name",
+                StatCollector.translateToLocal("gtnhplanner.ui.group.name"),
                 g.getName(),
                 name -> c.groups()
                     .rename(groupId, name)),
@@ -277,22 +287,25 @@ public final class GroupCard extends Widget<GroupCard> implements Interactable, 
         final BoardCanvas c = canvas();
         if (g == null || c == null) return;
         final List<PickList.Entry> rows = new ArrayList<>();
-        rows.add(PickList.Entry.of("Rename", () -> onLive(c, GroupCard::rename)));
+        rows.add(
+            PickList.Entry
+                .of(StatCollector.translateToLocal("gtnhplanner.ui.rename"), () -> onLive(c, GroupCard::rename)));
         rows.add(
             PickList.Entry.of(
-                g.isCollapsed() ? "Expand" : "Collapse",
+                g.isCollapsed() ? StatCollector.translateToLocal("gtnhplanner.ui.group.expand")
+                    : StatCollector.translateToLocal("gtnhplanner.ui.group.collapse"),
                 () -> c.groups()
                     .setCollapsed(groupId, !g.isCollapsed())));
         rows.add(PickList.Entry.of("Colour...", () -> onLive(c, card -> card.openColours(sx, sy))));
         rows.add(
             PickList.Entry.of(
-                "Ungroup (keeps contents)",
+                StatCollector.translateToLocal("gtnhplanner.ui.group.ungroup"),
                 () -> c.groups()
                     .ungroup(groupId)));
         rows.add(
             new PickList.Entry(
                 null,
-                "Delete group and contents",
+                StatCollector.translateToLocal("gtnhplanner.ui.group.delete"),
                 "",
                 Hyb.RED_INK,
                 false,
@@ -309,7 +322,7 @@ public final class GroupCard extends Widget<GroupCard> implements Interactable, 
         for (final String[] tag : NoteColors.MENU) rows.add(
             new PickList.Entry(
                 null,
-                "■ " + tag[1],
+                "■ " + StatCollector.translateToLocal(tag[1]),
                 "",
                 NoteColors.swatch(tag[0]),
                 tag[0].equals(g.colorTag()),
@@ -317,7 +330,13 @@ public final class GroupCard extends Widget<GroupCard> implements Interactable, 
                     .recolor(groupId, tag[0])));
         Popup.open(
             session.panel(),
-            PickList.popup("gtnhplanner_group_colour", "Colour", rows, false, 120, NoteColors.MENU.size()),
+            PickList.popup(
+                "gtnhplanner_group_colour",
+                StatCollector.translateToLocal("gtnhplanner.ui.group.colour"),
+                rows,
+                false,
+                120,
+                NoteColors.MENU.size()),
             sx,
             sy);
     }

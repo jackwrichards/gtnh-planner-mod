@@ -13,6 +13,7 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.StatCollector;
 
 import com.gtnhplanner.GtnhPlanner;
 import com.gtnhplanner.api.PlanAPI;
@@ -1446,13 +1447,13 @@ public final class BoardSession {
         final Graph target = planOf(link, graph);
         if (target == null) {
             Sfx.DENY.play();
-            flash(Severity.WARN, "That plan is gone");
+            flash(Severity.WARN, StatCollector.translateToLocal("gtnhplanner.share.chat.plan_missing"));
             return;
         }
         final UUID node = com.gtnhplanner.cloud.map.PlanIds.uuid(link.node());
         if (!target.nodes.containsKey(node)) {
             Sfx.DENY.play();
-            flash(Severity.WARN, "That card is gone");
+            flash(Severity.WARN, StatCollector.translateToLocal("gtnhplanner.ui.session.card_missing"));
             return;
         }
         if (target != graph) {
@@ -1540,7 +1541,8 @@ public final class BoardSession {
             .size();
         int boards = 1;
         for (final Graph g : plan.getGraphs()) if (Tasks.TASKS.equals(g.getPrimaryView())) boards++;
-        final Graph board = new Graph("Task board " + boards);
+        final Graph board = new Graph(
+            StatCollector.translateToLocalFormatted("gtnhplanner.ui.task.default_board_name", boards));
         board.setPrimaryView(Tasks.TASKS);
         plan.getGraphs()
             .add(board);
@@ -1563,7 +1565,7 @@ public final class BoardSession {
         final int i = slots().indexOf(board);
         if (i < 0 || TaskEdits.task(board, taskId) == null) {
             Sfx.DENY.play();
-            flash(Severity.WARN, "That task is gone");
+            flash(Severity.WARN, StatCollector.translateToLocal("gtnhplanner.ui.session.task_missing"));
             return;
         }
         switchSlot(i);
@@ -1945,7 +1947,7 @@ public final class BoardSession {
                 .decode(com.gtnhplanner.data.flowchart.Serializer.encode(from));
         } catch (final RuntimeException e) {
             GtnhPlanner.LOG.warn("Could not copy '{}'", from.getName(), e);
-            flash(Severity.ERROR, "That plan could not be copied");
+            flash(Severity.ERROR, StatCollector.translateToLocal("gtnhplanner.ui.session.copy_failed"));
             return;
         }
         for (final Node n : copy.getNodes()) n.worldLinks.clear();
@@ -1958,7 +1960,9 @@ public final class BoardSession {
         follow();
         PlanAPI.save();
         Sfx.PAGE.play();
-        flash(Severity.INFO, "Made a copy of '" + from.getName() + "'");
+        flash(
+            Severity.INFO,
+            StatCollector.translateToLocalFormatted("gtnhplanner.ui.session.copy_made", from.getName()));
     }
 
     /** Closes a plan's tab; the plan stays in the library's My plans. */
@@ -1995,12 +1999,14 @@ public final class BoardSession {
         final List<com.gtnhplanner.ui.popup.PickList.Entry> rows = List.of(
             new com.gtnhplanner.ui.popup.PickList.Entry(
                 null,
-                leave ? "Leave it" : "Delete it",
+                leave ? StatCollector.translateToLocal("gtnhplanner.ui.session.leave")
+                    : StatCollector.translateToLocal("gtnhplanner.ui.library.delete_yes"),
                 "",
                 Hyb.RED_INK,
                 false,
                 () -> deleteSlot(index)),
-            com.gtnhplanner.ui.popup.PickList.Entry.of("Keep it", () -> {}));
+            com.gtnhplanner.ui.popup.PickList.Entry
+                .of(StatCollector.translateToLocal("gtnhplanner.ui.library.delete_no"), () -> {}));
         com.gtnhplanner.ui.popup.Popup.open(
             panel,
             com.gtnhplanner.ui.popup.PickList.popup(
@@ -2203,7 +2209,7 @@ public final class BoardSession {
                 if (old != null) graph.removeGroup(old.getId());
             }
             g = new com.gtnhplanner.data.flowchart.MachineGroup();
-            g.setHeader("Shared machine");
+            g.setHeader(StatCollector.translateToLocal("gtnhplanner.ui.session.shared_machine"));
             for (final UUID s : sections) g.addSection(s);
             g.setMachineCapacity(capacity);
             g.setPinned(pinned && capacity > 0);
@@ -2726,7 +2732,7 @@ public final class BoardSession {
             for (final Node copy : copies) graph.addNode(copy);
             if (shared == null) return;
             final com.gtnhplanner.data.flowchart.MachineGroup g = new com.gtnhplanner.data.flowchart.MachineGroup();
-            g.setHeader("Shared machine");
+            g.setHeader(StatCollector.translateToLocal("gtnhplanner.ui.session.shared_machine"));
             for (final Node copy : copies) g.addSection(copy.id);
             g.setMachineCapacity(shared.getMachineCapacity());
             g.setPinned(shared.isPinned());
@@ -2818,7 +2824,8 @@ public final class BoardSession {
         final boolean answered = latest != null && latest != lastResult;
         if (answered) {
             lastResult = latest;
-            if (latest.error() != null) GtnhPlanner.LOG.warn("Solve failed", latest.error());
+            if (latest.error() != null) GtnhPlanner.LOG
+                .warn(StatCollector.translateToLocal("gtnhplanner.ui.session.solve_generic"), latest.error());
             result = latest.balance();
         } else if (graph.version() == seenVersion) {
             return;
@@ -3534,7 +3541,7 @@ public final class BoardSession {
         }
         final CloudSession cloud = CloudSession.current();
         if (cloud != null) cloud.refreshList();
-        flash(Severity.INFO, "That plan is on its way: try again in a moment");
+        flash(Severity.INFO, StatCollector.translateToLocal("gtnhplanner.ui.session.plan_pending"));
         return false;
     }
 
@@ -3545,14 +3552,16 @@ public final class BoardSession {
     public void pastePlan() {
         final String text = net.minecraft.client.gui.GuiScreen.getClipboardString();
         if (text == null || text.isBlank()) {
-            flash(Severity.WARN, "The clipboard is empty: copy a plan link or code first");
+            flash(Severity.WARN, StatCollector.translateToLocal("gtnhplanner.ui.session.clipboard_empty"));
             Sfx.DENY.play();
             return;
         }
         final Graph own = PlanAPI.importFromClipboard();
         if (own != null) {
             com.gtnhplanner.importer.game.FactoryFlowImport.addAsSlot(own);
-            flash(Severity.INFO, "Pasted '" + own.getName() + "'");
+            flash(
+                Severity.INFO,
+                StatCollector.translateToLocalFormatted("gtnhplanner.ui.session.pasted", own.getName()));
             Sfx.SWEEP.play();
             return;
         }
@@ -3564,10 +3573,12 @@ public final class BoardSession {
                 .size();
             final String name = result.graph()
                 .getName();
-            flash(missing == 0 ? Severity.INFO : Severity.WARN, "Imported '" + name + "': " + report.summary());
+            flash(
+                missing == 0 ? Severity.INFO : Severity.WARN,
+                StatCollector.translateToLocalFormatted("gtnhplanner.ui.session.imported", name, report.summary()));
             Sfx.SWEEP.play();
         } catch (final RuntimeException e) {
-            flash(Severity.WARN, "The clipboard does not hold a plan link or code");
+            flash(Severity.WARN, StatCollector.translateToLocal("gtnhplanner.ui.session.clipboard_invalid"));
             Sfx.DENY.play();
             com.gtnhplanner.GtnhPlanner.LOG.info("Paste plan failed", e);
         }
@@ -3579,8 +3590,10 @@ public final class BoardSession {
         PlanAPI.copyToClipboard(slots().get(index));
         flash(
             Severity.INFO,
-            "Copied '" + slots().get(index)
-                .getName() + "' to the clipboard");
+            StatCollector.translateToLocalFormatted(
+                "gtnhplanner.ui.session.copied_plan",
+                slots().get(index)
+                    .getName()));
     }
 
     /** Shares a slot's plan in the game's chat, as a line everyone on the server can open. */
@@ -3593,7 +3606,9 @@ public final class BoardSession {
             Sfx.DENY.play();
             return;
         }
-        flash(Severity.INFO, "Shared '" + graph.getName() + "' in chat");
+        flash(
+            Severity.INFO,
+            StatCollector.translateToLocalFormatted("gtnhplanner.ui.session.shared_chat", graph.getName()));
     }
 
     /**
@@ -3630,7 +3645,7 @@ public final class BoardSession {
                 com.gtnhplanner.importer.FfPlanCode.encode(websiteJson().toString()));
         } catch (final RuntimeException e) {
             GtnhPlanner.LOG.warn("Could not write the plan out", e);
-            flash(Severity.WARN, "Couldn't write the plan out");
+            flash(Severity.WARN, StatCollector.translateToLocal("gtnhplanner.ui.session.export_failed"));
             Sfx.DENY.play();
             return null;
         }
@@ -3641,7 +3656,9 @@ public final class BoardSession {
         final String link = websiteLink();
         if (link == null) return;
         net.minecraft.client.gui.GuiScreen.setClipboardString(link);
-        flash(Severity.INFO, "Copied the link to '" + graph.getName() + "'");
+        flash(
+            Severity.INFO,
+            StatCollector.translateToLocalFormatted("gtnhplanner.ui.session.copied_link", graph.getName()));
     }
 
     /** Opens the open plan on the website in the player's browser, as a new plan there. */
@@ -3649,11 +3666,13 @@ public final class BoardSession {
         final String link = websiteLink();
         if (link == null) return;
         if (!com.gtnhplanner.client.Browser.open(link)) {
-            flash(Severity.WARN, "This plan is too big for a link. Use Export plan file");
+            flash(Severity.WARN, StatCollector.translateToLocal("gtnhplanner.ui.session.export_link_large"));
             Sfx.DENY.play();
             return;
         }
-        flash(Severity.INFO, "Opening '" + graph.getName() + "' in your browser");
+        flash(
+            Severity.INFO,
+            StatCollector.translateToLocalFormatted("gtnhplanner.ui.session.opening_browser", graph.getName()));
     }
 
     /**
@@ -3668,7 +3687,7 @@ public final class BoardSession {
                 .toJson(websiteJson());
         } catch (final RuntimeException e) {
             GtnhPlanner.LOG.warn("Could not write the plan out", e);
-            flash(Severity.WARN, "Couldn't write the plan out");
+            flash(Severity.WARN, StatCollector.translateToLocal("gtnhplanner.ui.session.export_failed"));
             Sfx.DENY.play();
             return;
         }
@@ -3683,11 +3702,11 @@ public final class BoardSession {
             java.nio.file.Files.write(file.toPath(), json.getBytes(java.nio.charset.StandardCharsets.UTF_8));
         } catch (final java.io.IOException e) {
             GtnhPlanner.LOG.warn("Could not save the plan file", e);
-            flash(Severity.WARN, "Couldn't save the plan file");
+            flash(Severity.WARN, StatCollector.translateToLocal("gtnhplanner.ui.session.save_failed"));
             Sfx.DENY.play();
             return;
         }
-        flash(Severity.INFO, "Saved gtnhplanner/exports/" + file.getName());
+        flash(Severity.INFO, StatCollector.translateToLocalFormatted("gtnhplanner.ui.session.saved", file.getName()));
     }
 
     /** A plan's name as a file name: what no file system takes left out, never empty. */
@@ -3743,7 +3762,7 @@ public final class BoardSession {
                     if (nothingToSolveFor) out.add(
                         new Notice(
                             Severity.INFO,
-                            "Nothing to calculate yet: set a rate on a drawer, or set a machine count",
+                            StatCollector.translateToLocal("gtnhplanner.ui.session.no_calc"),
                             List.of()));
                 }
             }
@@ -3815,7 +3834,7 @@ public final class BoardSession {
                     out.add(
                         new Notice(
                             Severity.WARN,
-                            "Your saved choice no longer fits this plan, so the planner's own answer is shown",
+                            StatCollector.translateToLocal("gtnhplanner.ui.session.choice_invalid"),
                             List.of()));
                 else if (note.severity() == Severity.ERROR && m != SolverMessage.EMPTY_GRAPH) out.add(failure(note));
             }
@@ -3875,19 +3894,21 @@ public final class BoardSession {
                 "The pinned counts on " + String.join(" and ", names) + " can't all be met at once: unpin one",
                 ids);
         }
-        if (note.containsMessage(SolverMessage.MACHINES_CANNOT_RUN))
-            return new Notice(Severity.ERROR, "Some machines can't run with these rates and pinned counts", List.of());
+        if (note.containsMessage(SolverMessage.MACHINES_CANNOT_RUN)) return new Notice(
+            Severity.ERROR,
+            StatCollector.translateToLocal("gtnhplanner.ui.session.machine_conflicts"),
+            List.of());
         if (note.containsMessage(SolverMessage.SOLVER_UNSATISFIABLE)
             || note.containsMessage(SolverMessage.SOLVER_NO_SOLUTION)
             || note.containsMessage(SolverMessage.SOLVER_BUDGET)
             || note.containsMessage(SolverMessage.STAGE_FAILED))
             return new Notice(
                 Severity.ERROR,
-                "There's no way to meet all these rates and pinned counts: change a rate or unpin a count",
+                StatCollector.translateToLocal("gtnhplanner.ui.session.incompatible_rules"),
                 List.of());
         return new Notice(
             Severity.ERROR,
-            "The planner couldn't solve this plan (the details are in the log)",
+            StatCollector.translateToLocal("gtnhplanner.ui.session.solve_failed"),
             List.of());
     }
 

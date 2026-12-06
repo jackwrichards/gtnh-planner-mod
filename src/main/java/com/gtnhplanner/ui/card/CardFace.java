@@ -10,6 +10,8 @@ import java.util.function.ToIntFunction;
 
 import javax.annotation.Nullable;
 
+import net.minecraft.util.StatCollector;
+
 import com.gtnhplanner.data.flowchart.PinRule;
 import com.gtnhplanner.data.flowchart.balancer.PortRef;
 import com.gtnhplanner.data.flowchart.balancer.UpToLoop;
@@ -55,12 +57,14 @@ public final class CardFace {
         final UpToReadout upTo = rule == PinRule.UP_TO ? readout : null;
         final double value = upTo != null ? Math.max(0, upTo.reached()) : solved;
         final String note = pinned ? ""
-            : unset ? CardPaint.SET_COUNT : crop ? Math.round(value) == 1 ? "crop planted" : "crops planted" : "";
+            : unset ? StatCollector.translateToLocal("gtnhplanner.ui.card.count_prompt")
+                : crop ? Math.round(value) == 1 ? StatCollector.translateToLocal("gtnhplanner.ui.card.count_crop_one")
+                    : StatCollector.translateToLocal("gtnhplanner.ui.card.count_crop_many") : "";
         return new Count(
             (crop ? "" : "×") + Fmt.machines(value),
             value,
             rule,
-            pinned ? rule.label.toLowerCase(Locale.ROOT) : "",
+            pinned ? ruleLabel(rule).toLowerCase(Locale.ROOT) : "",
             ruleFixed,
             pinned ? set : 0,
             pinned ? setText(set) : "",
@@ -68,10 +72,18 @@ public final class CardFace {
             !pinned && unset,
             upTo != null ? upTo.reached() <= NOTHING : value <= NOTHING,
             switch (rule) {
-            case UP_TO -> "Runs as many as the plan lets it. Never more than you set.";
-            case EXACT -> ruleFixed ? "Runs at its dial." : "Runs exactly this many. A gap shows as a forced flow.";
-            case ANY -> crop ? "How many crops the plan plants." : "How many of this machine the plan needs.";
+            case UP_TO -> StatCollector.translateToLocal("gtnhplanner.ui.card.count_hint_up_to");
+            case EXACT -> ruleFixed ? StatCollector.translateToLocal("gtnhplanner.ui.card.count_hint_exact_fixed")
+                : StatCollector.translateToLocal("gtnhplanner.ui.card.count_hint_exact");
+            case ANY -> crop ? StatCollector.translateToLocal("gtnhplanner.ui.card.count_hint_crop")
+                : StatCollector.translateToLocal("gtnhplanner.ui.card.count_hint_any");
             });
+    }
+
+    static String ruleLabel(final PinRule rule) {
+        return StatCollector.translateToLocal(
+            "gtnhplanner.ui.card.rule_" + rule.name()
+                .toLowerCase(Locale.ROOT));
     }
 
     /** The set count as the card prints it: up to three decimals, no trailing zeros. */
@@ -212,7 +224,11 @@ public final class CardFace {
             final String n = cardName.apply(id);
             upstream.add(n == null ? "a card" : n);
         }
-        final String word = loop != null ? loopWord(loop) : reason == null ? "" : reason.name();
+        final String word = loop != null ? loopWord(loop)
+            : reason == null ? ""
+                : StatCollector.translateToLocal(
+                    "gtnhplanner.ui.card.reason_" + reason.name()
+                        .toLowerCase(Locale.ROOT));
         final int room = FOOT_TEXT - (word.isEmpty() ? 0 : width.applyAsInt(word) + FOOT_GAP)
             - width.applyAsInt(frac)
             - FOOT_GAP;
@@ -220,17 +236,31 @@ public final class CardFace {
         // A clog lock's cards stand still (UNUSED) but say what backs up, as CLOGGED does.
         final UpToReason says = loop == UpToLoop.Kind.CLOG_LOCK ? UpToReason.CLOGGED : reason;
         final List<String> lines = says == null ? List.of() : switch (says) {
-            case FULL -> List.of("nothing wants more");
-            case BOTTLENECK -> wants != null ? List.of("the line wants " + m, "wants " + m)
-                : List.of("the line wants more");
-            case STARVED -> resource != null ? List.of("short of " + resource, "short of an input")
-                : List.of("short of an input");
+            case FULL -> List.of(StatCollector.translateToLocal("gtnhplanner.ui.card.bar_full"));
+            case BOTTLENECK -> wants != null
+                ? List.of(
+                    StatCollector.translateToLocalFormatted("gtnhplanner.ui.card.bar_wants_amount", m),
+                    StatCollector.translateToLocalFormatted("gtnhplanner.ui.card.bar_wants_short", m))
+                : List.of(StatCollector.translateToLocal("gtnhplanner.ui.card.bar_wants_more"));
+            case STARVED -> resource != null
+                ? List.of(
+                    StatCollector.translateToLocalFormatted("gtnhplanner.ui.card.bar_short_of", resource),
+                    StatCollector.translateToLocal("gtnhplanner.ui.card.bar_short_input"))
+                : List.of(StatCollector.translateToLocal("gtnhplanner.ui.card.bar_short_input"));
             case CLOGGED -> resource != null
-                ? List.of(resource + " has nowhere to go", "nowhere for " + resource, "an output backs up")
-                : List.of("an output backs up");
-            case UNUSED -> resource != null ? List.of("nothing takes " + resource, "nothing takes it")
-                : List.of("nothing takes it");
-            case LIMITED -> List.of("the plan holds it back", "held back");
+                ? List.of(
+                    StatCollector.translateToLocalFormatted("gtnhplanner.ui.card.bar_nowhere", resource),
+                    StatCollector.translateToLocalFormatted("gtnhplanner.ui.card.bar_nowhere_short", resource),
+                    StatCollector.translateToLocal("gtnhplanner.ui.card.bar_backs_up"))
+                : List.of(StatCollector.translateToLocal("gtnhplanner.ui.card.bar_backs_up"));
+            case UNUSED -> resource != null
+                ? List.of(
+                    StatCollector.translateToLocalFormatted("gtnhplanner.ui.card.bar_unused", resource),
+                    StatCollector.translateToLocal("gtnhplanner.ui.card.bar_unused_short"))
+                : List.of(StatCollector.translateToLocal("gtnhplanner.ui.card.bar_unused_short"));
+            case LIMITED -> List.of(
+                StatCollector.translateToLocal("gtnhplanner.ui.card.bar_limited"),
+                StatCollector.translateToLocal("gtnhplanner.ui.card.bar_limited_short"));
         };
         return new Foot(
             loop != null ? loopBar(loop) : Tone.of(reason),
@@ -246,16 +276,27 @@ public final class CardFace {
 
     private static Foot forcedFoot(final double set, final List<Forced> forced, final ToIntFunction<String> width) {
         final Forced first = forced.get(0);
-        final String keep = set == 1 ? "to keep it running" : "to keep all " + Fmt.machines(set) + " running";
-        final String word = "FORCED IN";
+        final String keep = set == 1 ? StatCollector.translateToLocal("gtnhplanner.ui.card.bar_forced_keep_one")
+            : StatCollector.translateToLocalFormatted("gtnhplanner.ui.card.bar_forced_keep_all", Fmt.machines(set));
+        final String word = StatCollector.translateToLocal("gtnhplanner.ui.card.bar_forced");
         final int room = FOOT_TEXT - width.applyAsInt(word) - FOOT_GAP;
         final int more = forced.size() - 1;
-        final List<String> lines = forced.size() == 1 ? List
-            .of(first.rate() + " of " + first.name() + " " + keep, first.rate() + " of " + first.name(), first.rate())
+        final List<String> lines = forced.size() == 1 ? List.of(
+            StatCollector.translateToLocalFormatted(
+                "gtnhplanner.ui.card.bar_forced_item_keep",
+                first.rate(),
+                first.name(),
+                keep),
+            StatCollector.translateToLocalFormatted("gtnhplanner.ui.card.bar_forced_item", first.rate(), first.name()),
+            first.rate())
             : List.of(
-                first.rate() + " of " + first.name() + " and " + more + " more",
-                first.name() + " and " + more + " more",
-                forced.size() + " inputs");
+                StatCollector.translateToLocalFormatted(
+                    "gtnhplanner.ui.card.bar_forced_item_more",
+                    first.rate(),
+                    first.name(),
+                    more),
+                StatCollector.translateToLocalFormatted("gtnhplanner.ui.card.bar_forced_more", first.name(), more),
+                StatCollector.translateToLocalFormatted("gtnhplanner.ui.card.bar_forced_input_count", forced.size()));
         final List<String> each = new ArrayList<>();
         for (final Forced f : forced) each.add(f.rate() + " " + f.name());
         return new Foot(
@@ -357,7 +398,8 @@ public final class CardFace {
      * in place of the reason.
      */
     public static String loopWord(final UpToLoop.Kind kind) {
-        return kind == UpToLoop.Kind.DEAD_LOOP ? "DEAD LOOP" : "CLOG LOCK";
+        return kind == UpToLoop.Kind.DEAD_LOOP ? StatCollector.translateToLocal("gtnhplanner.ui.card.dead_loop")
+            : StatCollector.translateToLocal("gtnhplanner.ui.card.clog_lock");
     }
 
     /**
@@ -369,8 +411,8 @@ public final class CardFace {
 
     /** The note at the foot of the bar's tip on a card in a ring: that the ring stops itself, and where to act. */
     public static String loopNote(final UpToLoop.Kind kind) {
-        return kind == UpToLoop.Kind.DEAD_LOOP ? "This loop starves itself to a stop. Bring this input in from outside."
-            : "This loop clogs itself to a stop. A drawer for this output frees it.";
+        return kind == UpToLoop.Kind.DEAD_LOOP ? StatCollector.translateToLocal("gtnhplanner.ui.card.dead_loop_hint")
+            : StatCollector.translateToLocal("gtnhplanner.ui.card.clog_lock_hint");
     }
 
     /** A dead loop wears STARVED's amber, a clog lock CLOGGED's purple. */
@@ -405,11 +447,16 @@ public final class CardFace {
 
     /** The title of the bar's tip: how many run of how many. */
     public static String footTitle(final Facts f) {
-        if (f.forced()) return "Exactly " + Fmt.machines(f.capacity()) + " running";
-        if (f.running() <= NOTHING) return "None running";
-        if (f.running() >= f.capacity() - 0.000001)
-            return f.capacity() == 1 ? "Running flat out" : "All " + Fmt.machines(f.capacity()) + " running";
-        return Fmt.machines(f.running()) + " of " + Fmt.machines(f.capacity()) + " running";
+        if (f.forced()) return StatCollector
+            .translateToLocalFormatted("gtnhplanner.ui.card.running_exactly", Fmt.machines(f.capacity()));
+        if (f.running() <= NOTHING) return StatCollector.translateToLocal("gtnhplanner.ui.card.running_none");
+        if (f.running() >= f.capacity() - 0.000001) return f.capacity() == 1
+            ? StatCollector.translateToLocal("gtnhplanner.ui.card.running_flat_out")
+            : StatCollector.translateToLocalFormatted("gtnhplanner.ui.card.running_all", Fmt.machines(f.capacity()));
+        return StatCollector.translateToLocalFormatted(
+            "gtnhplanner.ui.card.running_some",
+            Fmt.machines(f.running()),
+            Fmt.machines(f.capacity()));
     }
 
     /** How busy an Up to card's machines are, in percent of the count. */
@@ -443,13 +490,14 @@ public final class CardFace {
     public static String sentence(@Nullable final UpToReadout upTo) {
         if (upTo == null || upTo.reason() == null) return null;
         return switch (upTo.reason()) {
-            case FULL -> "Every machine runs flat out.";
-            case BOTTLENECK -> upTo.wants() != null ? "The plan would use " + Fmt.machines(upTo.wants()) + "."
-                : "The plan would use more.";
-            case STARVED -> "An input is short.";
-            case CLOGGED -> "An output has nowhere to go.";
-            case UNUSED -> "Nothing uses what it makes.";
-            case LIMITED -> "The plan holds it back.";
+            case FULL -> StatCollector.translateToLocal("gtnhplanner.ui.card.sentence_full");
+            case BOTTLENECK -> upTo.wants() != null ? StatCollector
+                .translateToLocalFormatted("gtnhplanner.ui.card.sentence_bottleneck_amount", Fmt.machines(upTo.wants()))
+                : StatCollector.translateToLocal("gtnhplanner.ui.card.sentence_bottleneck");
+            case STARVED -> StatCollector.translateToLocal("gtnhplanner.ui.card.sentence_starved");
+            case CLOGGED -> StatCollector.translateToLocal("gtnhplanner.ui.card.sentence_clogged");
+            case UNUSED -> StatCollector.translateToLocal("gtnhplanner.ui.card.sentence_unused");
+            case LIMITED -> StatCollector.translateToLocal("gtnhplanner.ui.card.sentence_limited");
         };
     }
 

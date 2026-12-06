@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.StatCollector;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -436,14 +437,18 @@ public final class BoardCanvas extends ParentWidget<BoardCanvas>
         Hyb.rect(0, 0, a.width, a.height, Hyb.seeThrough(Hyb.CANVAS));
         if (cards.isEmpty() && drawers.isEmpty() && notes.isEmpty()) {
             // An empty board says how to start.
-            Hyb.textCentered("Nothing here yet.", a.width / 2f, a.height / 2f - 14, Hyb.MUTED);
             Hyb.textCentered(
-                "Look an item up in NEI (R or U) and press + on a recipe,",
+                StatCollector.translateToLocal("gtnhplanner.ui.board.empty"),
+                a.width / 2f,
+                a.height / 2f - 14,
+                Hyb.MUTED);
+            Hyb.textCentered(
+                StatCollector.translateToLocal("gtnhplanner.ui.canvas.empty_nei_first"),
                 a.width / 2f,
                 a.height / 2f,
                 0xFF6A6C74);
             Hyb.textCentered(
-                "or drag an item out of NEI's list and click here.",
+                StatCollector.translateToLocal("gtnhplanner.ui.canvas.empty_nei_second"),
                 a.width / 2f,
                 a.height / 2f + 11,
                 0xFF6A6C74);
@@ -1717,7 +1722,7 @@ public final class BoardCanvas extends ParentWidget<BoardCanvas>
             com.gtnhplanner.ui.Resources.name(wire.resource()),
             "§7" + (wire.perSecond() > 0
                 ? com.gtnhplanner.ui.theme.Fmt.rate(wire.perSecond(), session.rateUnit(), fluid)
-                : "nothing flows yet"),
+                : StatCollector.translateToLocal("gtnhplanner.ui.canvas.nothing_flows")),
             "§8Right click: add a drawer here, or delete it",
             "§8Double-click: pin a dot to steer it");
     }
@@ -2000,19 +2005,29 @@ public final class BoardCanvas extends ParentWidget<BoardCanvas>
         // Nowhere else could take it: said plainly, so carrying it about is not a puzzle.
         final List<com.gtnhplanner.ui.BoardSession.SpareBearer> bearers = c.line()
             .bearers();
-        final com.gtnhplanner.ui.popup.Tip tip = carryTarget >= 0 ? com.gtnhplanner.ui.popup.Tip.of("Move it here")
-            .action(com.gtnhplanner.ui.popup.Tip.Input.LEFT, "Let go")
-            : bearers.size() < 2 ? com.gtnhplanner.ui.popup.Tip.of("Nowhere else to put it")
-                .titleColor(0xFFF87171)
-                .muted(
-                    "Only the " + bearers.get(0)
-                        .machine()
-                        + (c.line()
-                            .importing() ? " can take it in." : " can ship it out."))
-                .action(com.gtnhplanner.ui.popup.Tip.Input.LEFT, "Let go: it stays here")
-                : com.gtnhplanner.ui.popup.Tip.of("Hand it to another machine")
-                    .action(com.gtnhplanner.ui.popup.Tip.Input.DRAG, "Drop on a green card")
-                    .wheelAnyway("Change amount");
+        final com.gtnhplanner.ui.popup.Tip tip = carryTarget
+            >= 0 ? com.gtnhplanner.ui.popup.Tip.of(StatCollector.translateToLocal("gtnhplanner.ui.canvas.move_here"))
+                .action(
+                    com.gtnhplanner.ui.popup.Tip.Input.LEFT,
+                    StatCollector.translateToLocal("gtnhplanner.ui.canvas.release"))
+                : bearers.size() < 2
+                    ? com.gtnhplanner.ui.popup.Tip
+                        .of(StatCollector.translateToLocal("gtnhplanner.ui.canvas.no_other_place"))
+                        .titleColor(0xFFF87171)
+                        .muted(
+                            "Only the " + bearers.get(0)
+                                .machine()
+                                + (c.line()
+                                    .importing() ? " can take it in." : " can ship it out."))
+                        .action(
+                            com.gtnhplanner.ui.popup.Tip.Input.LEFT,
+                            StatCollector.translateToLocal("gtnhplanner.ui.canvas.keep_here"))
+                    : com.gtnhplanner.ui.popup.Tip
+                        .of(StatCollector.translateToLocal("gtnhplanner.ui.canvas.hand_to_machine"))
+                        .action(
+                            com.gtnhplanner.ui.popup.Tip.Input.DRAG,
+                            StatCollector.translateToLocal("gtnhplanner.ui.canvas.drop_on_green"))
+                        .wheelAnyway(StatCollector.translateToLocal("gtnhplanner.ui.canvas.change_amount"));
         final float tx = fn.x + dx + (c.output() ? CardLayout.W + 6 : rx - 6 - tip.width() * s);
         final float ty = fn.y + dy + rowY;
         org.lwjgl.opengl.GL11.glPushMatrix();
@@ -2355,7 +2370,7 @@ public final class BoardCanvas extends ParentWidget<BoardCanvas>
             com.gtnhplanner.ui.popup.NumberPopup.create(
                 p.name() + " rate in " + (p.isFluid() ? "L" : "") + unit.suffix + " (empty: the plan decides)",
                 "2.5k, 1/3",
-                "Type 2.5k, 1M or 1/3",
+                StatCollector.translateToLocal("gtnhplanner.ui.canvas.rate_example"),
                 set == null ? 0 : set * unit.perSecond,
                 0,
                 Double.MAX_VALUE,
@@ -2483,7 +2498,12 @@ public final class BoardCanvas extends ParentWidget<BoardCanvas>
         if (verdict == Verdict.DEAD && !portDrag.socket()) {
             // Said by the mouse, at the board's text size whatever the zoom.
             final float s = 1 / graph().getZoom();
-            Hyb.text("Drawer already exists", mouseX + 8 * s, mouseY + 6 * s, s, WIRE_NO);
+            Hyb.text(
+                StatCollector.translateToLocal("gtnhplanner.ui.board.drawer_exists"),
+                mouseX + 8 * s,
+                mouseY + 6 * s,
+                s,
+                WIRE_NO);
         }
     }
 
@@ -2704,7 +2724,7 @@ public final class BoardCanvas extends ParentWidget<BoardCanvas>
         rows.add(
             new PickList.Entry(
                 stack,
-                "Add as a product",
+                StatCollector.translateToLocal("gtnhplanner.ui.canvas.add_product"),
                 "",
                 Hyb.PRODUCT_INK,
                 false,
@@ -2713,7 +2733,7 @@ public final class BoardCanvas extends ParentWidget<BoardCanvas>
         rows.add(
             new PickList.Entry(
                 stack,
-                "Add as a source",
+                StatCollector.translateToLocal("gtnhplanner.ui.canvas.add_source"),
                 "",
                 Hyb.SOURCE_INK,
                 false,
@@ -2995,8 +3015,10 @@ public final class BoardCanvas extends ParentWidget<BoardCanvas>
 
     /** The Arrange key's label: how far an arrange under way has got. */
     public String arrangeLabel() {
-        if (arrangeJob == null) return "Arrange";
-        return arrangeCancelled ? "Stopping" : "Arranging " + Math.round(arrangeDone() * 100) + "%";
+        if (arrangeJob == null) return StatCollector.translateToLocal("gtnhplanner.ui.toolbar.arrange");
+        return arrangeCancelled ? StatCollector.translateToLocal("gtnhplanner.ui.toolbar.stopping")
+            : StatCollector
+                .translateToLocalFormatted("gtnhplanner.ui.toolbar.arranging", Math.round(arrangeDone() * 100) + "%");
     }
 
     /** How far an arrange under way has got, 0 to 1, never going back. */
@@ -3321,21 +3343,27 @@ public final class BoardCanvas extends ParentWidget<BoardCanvas>
             final Edge edge = wire.edge();
             rows.add(
                 PickList.Entry.of(
-                    "Add a product here (takes the surplus)",
+                    StatCollector.translateToLocal("gtnhplanner.ui.canvas.add_product_here"),
                     () -> session.addDrawerOnEdge(edge, Drawer.Kind.PRODUCT, px, py)));
             rows.add(
                 PickList.Entry.of(
-                    "Add a source here (brings in more)",
+                    StatCollector.translateToLocal("gtnhplanner.ui.canvas.add_source_here"),
                     () -> session.addDrawerOnEdge(edge, Drawer.Kind.SOURCE, px, py)));
             rows.add(
-                new PickList.Entry(null, "Delete wire", "", Hyb.RED_INK, false, () -> session.deleteEdge(edge.id)));
+                new PickList.Entry(
+                    null,
+                    StatCollector.translateToLocal("gtnhplanner.ui.canvas.delete_wire"),
+                    "",
+                    Hyb.RED_INK,
+                    false,
+                    () -> session.deleteEdge(edge.id)));
         } else {
             final Drawer drawer = wire.drawer();
             final Drawer.Link link = wire.link();
             rows.add(
                 new PickList.Entry(
                     null,
-                    "Delete wire",
+                    StatCollector.translateToLocal("gtnhplanner.ui.canvas.delete_wire"),
                     "",
                     Hyb.RED_INK,
                     false,
@@ -3378,14 +3406,19 @@ public final class BoardCanvas extends ParentWidget<BoardCanvas>
         final List<UUID> taskCards = session.cardsIn(session.selection());
         if (!taskCards.isEmpty()) rows.add(
             PickList.Entry.of(
-                "Add to a task",
+                StatCollector.translateToLocal("gtnhplanner.ui.canvas.add_to_task"),
                 () -> com.gtnhplanner.ui.task.TaskActions.addMenu(session, getPanel(), taskCards, sx, sy)));
-        rows.add(PickList.Entry.of("Add sticky note", () -> addNoteAt(wx, wy)));
-        rows.add(
-            PickList.Entry.of("Add box", () -> session.addDrawing(com.gtnhplanner.data.flowchart.Note.BOX, wx, wy)));
         rows.add(
             PickList.Entry
-                .of("Add arrow", () -> session.addDrawing(com.gtnhplanner.data.flowchart.Note.ARROW, wx, wy)));
+                .of(StatCollector.translateToLocal("gtnhplanner.ui.canvas.add_note"), () -> addNoteAt(wx, wy)));
+        rows.add(
+            PickList.Entry.of(
+                StatCollector.translateToLocal("gtnhplanner.ui.canvas.add_box"),
+                () -> session.addDrawing(com.gtnhplanner.data.flowchart.Note.BOX, wx, wy)));
+        rows.add(
+            PickList.Entry.of(
+                StatCollector.translateToLocal("gtnhplanner.ui.canvas.add_arrow"),
+                () -> session.addDrawing(com.gtnhplanner.data.flowchart.Note.ARROW, wx, wy)));
         Popup.open(getPanel(), PickList.popup("gtnhplanner_board_menu", null, rows, false, 140), sx, sy);
     }
 
@@ -3866,10 +3899,14 @@ public final class BoardCanvas extends ParentWidget<BoardCanvas>
     @Nullable
     public com.gtnhplanner.ui.popup.Tip dotTip() {
         if (hoveredDot() == null) return null;
-        return com.gtnhplanner.ui.popup.Tip.of("Steering dot")
-            .muted("The wire passes through it.")
-            .action(com.gtnhplanner.ui.popup.Tip.Input.DRAG, "Steer the wire")
-            .action(com.gtnhplanner.ui.popup.Tip.Input.LEFT, "Remove it (double-click)");
+        return com.gtnhplanner.ui.popup.Tip.of(StatCollector.translateToLocal("gtnhplanner.ui.canvas.dot"))
+            .muted(StatCollector.translateToLocal("gtnhplanner.ui.canvas.dot_tip"))
+            .action(
+                com.gtnhplanner.ui.popup.Tip.Input.DRAG,
+                StatCollector.translateToLocal("gtnhplanner.ui.canvas.dot_move"))
+            .action(
+                com.gtnhplanner.ui.popup.Tip.Input.LEFT,
+                StatCollector.translateToLocal("gtnhplanner.ui.canvas.dot_remove"));
     }
 
     // endregion
