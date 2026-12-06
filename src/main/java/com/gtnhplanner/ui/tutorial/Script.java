@@ -217,9 +217,8 @@ final class Script {
             .solving();
     }
 
-    /** NEI's entry by its name: exactly it, else a cell of it (this pack lists fluids by their cells). */
     private static Target neiNamed(final String name) {
-        return Targets.neiItem(named(name), named(name + " cell"));
+        return Targets.neiItem(named(name), named(name + " cell"), exampleResource(name));
     }
 
     private static Predicate<ItemStack> named(final String name) {
@@ -227,17 +226,39 @@ final class Script {
             .equals(name);
     }
 
-    /**
-     * Opens NEI's page of what makes something: its own entry in NEI's list, else its cell's. Looked up in NEI's whole
-     * list, not the searched one, which a quick search may not have caught up with yet.
-     */
-    private static void recipesFor(final String name) {
+    private static Predicate<ItemStack> exampleResource(final String name) {
+        return switch (name) {
+            case "iron plate" -> stack -> hasOreName(stack, "plateIron");
+            case "iron ingot" -> stack -> hasOreName(stack, "ingotIron");
+            case "sulfuric acid" -> stack -> "fluid:sulfuricacid".equals(com.gtnhplanner.ui.Resources.keyOf(stack));
+            case "benzene" -> stack -> "fluid:benzene".equals(com.gtnhplanner.ui.Resources.keyOf(stack));
+            default -> stack -> false;
+        };
+    }
+
+    private static boolean hasOreName(final ItemStack stack, final String name) {
+        for (final int id : net.minecraftforge.oredict.OreDictionary.getOreIDs(stack)) {
+            if (name.equals(net.minecraftforge.oredict.OreDictionary.getOreName(id))) return true;
+        }
+        return false;
+    }
+
+    private static ItemStack neiStack(final String name) {
         final List<ItemStack> items = codechicken.nei.ItemList.items;
-        if (items == null) return;
-        final int i = Targets.neiIndex(items, named(name), named(name + " cell"));
-        if (i < 0) return;
-        final ItemStack s = items.get(i)
-            .copy();
+        if (items == null) return null;
+        final int index = Targets.neiIndex(items, named(name), named(name + " cell"), exampleResource(name));
+        return index < 0 ? null : items.get(index);
+    }
+
+    private static String searchName(final String name) {
+        final String localized = TourRecipes.name(neiStack(name));
+        return localized.isEmpty() ? name : localized;
+    }
+
+    private static void recipesFor(final String name) {
+        final ItemStack entry = neiStack(name);
+        if (entry == null) return;
+        final ItemStack s = entry.copy();
         if (Planner.isPlanner(Minecraft.getMinecraft().currentScreen)) Planner.lookUp(s, false);
         else GuiCraftingRecipe.openRecipeGui("item", s);
     }
@@ -339,7 +360,7 @@ final class Script {
      * Looks a thing up in NEI from the board (searched, hovered, R), turns to a recipe of it and adds that to the plan
      * open now with its plan button, through the plan menu and, when it asks, the machine menu.
      */
-    private static Beat addFromNei(final Beat b, final String search, final String name, final String tab,
+    private static Beat addFromNei(final Beat b, final String name, final String tab,
         final Supplier<TourRecipes.Found> recipe, final Predicate<Node> lands) {
         final Target tabKey = Targets.recipeTab(
             h -> h.getRecipeName()
@@ -347,7 +368,7 @@ final class Script {
                 .contains(tab));
         final Target button = planButton(recipe);
         return b.click(Targets.neiSearch())
-            .type(Steps::neiSearch, search)
+            .typeOf(Steps::neiSearch, () -> searchName(name))
             .pause(200)
             .hover(neiNamed(name), 200)
             .key(neiKey("gui.recipe", "R"), () -> recipesFor(name))
@@ -377,7 +398,7 @@ final class Script {
                 .contains("bend"));
         beat(out).pause(250)
             .click(Targets.neiSearch())
-            .type(Steps::neiSearch, "iron plate")
+            .typeOf(Steps::neiSearch, () -> searchName("iron plate"))
             .pause(200)
             .hover(neiNamed("iron plate"), 200)
             .key(neiKey("gui.recipe", "R"), () -> recipesFor("iron plate"))
@@ -518,7 +539,7 @@ final class Script {
         // Left of the machines, between them: where a source belongs, clear of the cards.
         final Target spot = Targets.shift(Targets.port(BENDERS.one, false, "Iron Ingot"), -150, 110);
         beat(out).click(Targets.neiSearch())
-            .type(Steps::neiSearch, "iron ingot")
+            .typeOf(Steps::neiSearch, () -> searchName("iron ingot"))
             .pause(200)
             .drag(neiNamed("iron ingot"), spot)
             .pause(150)
@@ -648,15 +669,11 @@ final class Script {
 
     private static void forced(final List<Beat> out) {
         final Target acid = Targets.portControl(ACID, true, "Sulfuric Acid", true);
-        setNumber(
-            addFromNei(beat(out), "sulfuric acid", "sulfuric acid", "large chemical", Script::acidRecipe, ACID).rest(),
-            acid,
-            "20").until(() -> model(ACID) != null && model(ACID).machines > 0, 4000)
-                .until(Script::solved, 3000)
-                .rest()
-                .note(
-                    card(ACID, RecipeCard.Part.BODY),
-                    StatCollector.translateToLocal("gtnhplanner.ui.tour.many_recipes"));
+        setNumber(addFromNei(beat(out), "sulfuric acid", "large chemical", Script::acidRecipe, ACID).rest(), acid, "20")
+            .until(() -> model(ACID) != null && model(ACID).machines > 0, 4000)
+            .until(Script::solved, 3000)
+            .rest()
+            .note(card(ACID, RecipeCard.Part.BODY), StatCollector.translateToLocal("gtnhplanner.ui.tour.many_recipes"));
 
         // A click on a port is NEI's page of what makes it; a recipe added from there lands wired into the port.
         final Target button = planButton(Script::oxygenRecipe);
@@ -788,8 +805,7 @@ final class Script {
         final Target port = () -> side == null ? null
             : Targets.port(TOWER, true, side)
                 .rect();
-        addFromNei(beat(out), "benzene", "benzene", "distill", Script::benzeneRecipe, TOWER)
-            .run(() -> side = sideOutput())
+        addFromNei(beat(out), "benzene", "distill", Script::benzeneRecipe, TOWER).run(() -> side = sideOutput())
             .drag(port, Targets.freeNear(port, true, 70, 0))
             .until(() -> side != null && hasDrawer(side), 3000)
             .pause(200)
