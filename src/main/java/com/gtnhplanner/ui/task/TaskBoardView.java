@@ -9,6 +9,8 @@ import java.util.UUID;
 
 import javax.annotation.Nullable;
 
+import net.minecraft.util.StatCollector;
+
 import com.cleanroommc.modularui.api.UpOrDown;
 import com.cleanroommc.modularui.api.widget.Interactable;
 import com.cleanroommc.modularui.drawable.Stencil;
@@ -352,15 +354,17 @@ public final class TaskBoardView extends Widget<TaskBoardView> implements Intera
      */
     private void drawHeader(final int w, @Nullable final Hit hover) {
         int right = w - EDGE;
-        right = key(right, "New task", Kind.NEW, null, hover) - 6;
+        right = key(right, StatCollector.translateToLocal("gtnhplanner.ui.task.new"), Kind.NEW, null, hover) - 6;
         right = viewSwitch(right, hover) - 8;
         final String name = graph().getName()
-            .isBlank() ? "Tasks" : graph().getName();
-        final String title = Hyb.width(name) + 16 <= right - EDGE ? name : "Tasks";
+            .isBlank() ? StatCollector.translateToLocal("gtnhplanner.ui.task.tasks") : graph().getName();
+        final String title = Hyb.width(name) + 16 <= right - EDGE ? name
+            : StatCollector.translateToLocal("gtnhplanner.ui.task.tasks");
         Hyb.text(title, EDGE, EDGE + (KEY_H - 8) / 2f, Hyb.INK);
         final int left = EDGE + Hyb.width(title) + 8;
         final int n = graph().tasks.size();
-        final String counts = n + (n == 1 ? " task" : " tasks");
+        final String counts = StatCollector
+            .translateToLocalFormatted(n == 1 ? "gtnhplanner.ui.task.count_one" : "gtnhplanner.ui.task.count_many", n);
         if (left + Hyb.width(counts) <= right - 4) Hyb.text(counts, left, EDGE + (KEY_H - 8) / 2f, Hyb.MUTED);
     }
 
@@ -393,7 +397,8 @@ public final class TaskBoardView extends Widget<TaskBoardView> implements Intera
      * Board and Chain side by side, the one showing lit, right-aligned at {@code right}; returns its left edge.
      */
     private int viewSwitch(final int right, @Nullable final Hit hover) {
-        final String[] names = { "Board", "Chain" }, views = { BOARD, CHAIN };
+        final String[] names = { StatCollector.translateToLocal("gtnhplanner.ui.task.board_section"),
+            StatCollector.translateToLocal("gtnhplanner.ui.task.chain") }, views = { BOARD, CHAIN };
         final boolean chainOn = chainShown();
         int w = 0;
         for (final String n : names) w += Hyb.width(n) + 12;
@@ -612,14 +617,16 @@ public final class TaskBoardView extends Widget<TaskBoardView> implements Intera
                             "Priority",
                             TaskLook.priorityName(t.shownPriority()),
                             TaskLook.priorityColour(t.shownPriority()))
-                        .action(Tip.Input.LEFT, "Open it")
-                        .action(Tip.Input.DRAG, "Move it")
+                        .action(Tip.Input.LEFT, StatCollector.translateToLocal("gtnhplanner.ui.feedback.open"))
+                        .action(Tip.Input.DRAG, StatCollector.translateToLocal("gtnhplanner.ui.task.move"))
                         .action(Tip.Input.RIGHT, "More");
             }
             case ADD -> Tip.of("Add a task to " + TaskLook.name((Tasks.Status) hit.data()));
             case NEW -> Tip.of("Add a task to To do");
-            case VIEW -> CHAIN.equals(hit.data()) ? Tip.of("Show the tasks as chains")
-                .sub("What each task waits on, left to right") : Tip.of("Show the tasks in columns");
+            case VIEW -> CHAIN.equals(hit.data())
+                ? Tip.of(StatCollector.translateToLocal("gtnhplanner.ui.task.show_chains"))
+                    .sub(StatCollector.translateToLocal("gtnhplanner.ui.task.show_chains_tip"))
+                : Tip.of(StatCollector.translateToLocal("gtnhplanner.ui.task.show_columns"));
         };
     }
 
@@ -785,7 +792,14 @@ public final class TaskBoardView extends Widget<TaskBoardView> implements Intera
         final String id = UUID.randomUUID()
             .toString();
         session.editTasks(
-            () -> TaskEdits.add(session.graph(), id, "New task", status, List.of(), TaskLook.me(), TaskLook.now()));
+            () -> TaskEdits.add(
+                session.graph(),
+                id,
+                StatCollector.translateToLocal("gtnhplanner.ui.task.new"),
+                status,
+                List.of(),
+                TaskLook.me(),
+                TaskLook.now()));
         Sfx.NOTE_STICK.play();
         TaskPanel.open(session, id);
     }
@@ -809,10 +823,17 @@ public final class TaskBoardView extends Widget<TaskBoardView> implements Intera
                         TaskLook.now()));
                 Sfx.DROP.play();
             }));
-        rows.add(new PickList.Entry(null, "Delete task", "", Hyb.RED_INK, false, () -> {
-            session.editTasks(() -> TaskEdits.remove(session.graph(), id));
-            Sfx.NOTE_CRUMPLE.play();
-        }));
+        rows.add(
+            new PickList.Entry(
+                null,
+                StatCollector.translateToLocal("gtnhplanner.ui.task.delete"),
+                "",
+                Hyb.RED_INK,
+                false,
+                () -> {
+                    session.editTasks(() -> TaskEdits.remove(session.graph(), id));
+                    Sfx.NOTE_CRUMPLE.play();
+                }));
         Popup.open(
             session.panel(),
             PickList.popup("gtnhplanner_task_menu", null, rows, false, 120),

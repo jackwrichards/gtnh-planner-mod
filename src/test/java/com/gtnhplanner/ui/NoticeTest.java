@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.function.ToIntFunction;
 
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import com.gtnhplanner.data.flowchart.balancer.Severity;
@@ -19,6 +20,11 @@ import com.gtnhplanner.data.flowchart.balancer.UpToLoop;
  * row keeping its words whole however narrow the board.
  */
 class NoticeTest {
+
+    @BeforeAll
+    static void loadEnglish() throws Exception {
+        TestLanguage.loadEnglish();
+    }
 
     /** The game's font runs about six pixels a letter. */
     private static final ToIntFunction<String> SIX = s -> 6 * s.length();

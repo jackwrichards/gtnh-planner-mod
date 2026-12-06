@@ -1,5 +1,7 @@
 package com.gtnhplanner.ui.card;
 
+import net.minecraft.util.StatCollector;
+
 import com.gtnhplanner.api.RecipePropertyAPI;
 import com.gtnhplanner.data.MachineConfig;
 import com.gtnhplanner.data.effect.EffectResult;
@@ -131,7 +133,7 @@ final class PowerPanel {
         Tip.beginPanel();
         Tip.chrome(x, y, w, h);
         int ty = y + PAD;
-        Hyb.text("Power input", left, ty, Tip.TITLE);
+        Hyb.text(StatCollector.translateToLocal("gtnhplanner.ui.power.input"), left, ty, Tip.TITLE);
         ty += 12;
         // 4A x [EV] = 8,192 EU/t ........ 2 [EV] hatches (2A each)
         sentence(
@@ -152,10 +154,12 @@ final class PowerPanel {
         Hyb.rect(left, ty, cw, 1, Tip.RULE);
         ty += 4;
         final Run now = f.now();
-        final String[][] stats = { { "Overclocks", overclockText(f) },
-            { "Parallels", Integer.toString(now.parallels()) }, { "Time / recipe", seconds(now.duration()) },
-            { "Recipes / second", Fmt.compact(now.runsPerSecond()) },
-            { "EU / recipe", Fmt.power(now.eut() * now.duration()) }, { "Draw", Fmt.power(now.eut()) + " EU/t" } };
+        final String[][] stats = {
+            { StatCollector.translateToLocal("gtnhplanner.ui.power.overclocks"), overclockText(f) },
+            { StatCollector.translateToLocal("gtnhplanner.ui.power.parallels"), Integer.toString(now.parallels()) },
+            { "Time / recipe", seconds(now.duration()) }, { "Recipes / second", Fmt.compact(now.runsPerSecond()) },
+            { "EU / recipe", Fmt.power(now.eut() * now.duration()) },
+            { StatCollector.translateToLocal("gtnhplanner.ui.card.draw"), Fmt.power(now.eut()) + " EU/t" } };
         final int colW = (cw - 12) / 2;
         for (int i = 0; i < stats.length; i++) {
             final int cx = left + (i % 2) * (colW + 12), cy = ty + (i / 2) * 11;
@@ -166,12 +170,12 @@ final class PowerPanel {
         Hyb.rect(left, ty, cw, 1, Tip.RULE);
         ty += 5;
         if (f.nextAmps() == null) {
-            Hyb.text("Next improvement", left, ty, Tip.TITLE);
-            Hyb.textRight("none: more amps buy nothing", right, ty, Tip.SUBTLE);
+            Hyb.text(StatCollector.translateToLocal("gtnhplanner.ui.power.next_improvement"), left, ty, Tip.TITLE);
+            Hyb.textRight(StatCollector.translateToLocal("gtnhplanner.ui.power.no_improvement"), right, ty, Tip.SUBTLE);
             ty += 14;
         } else {
             final Run next = f.next();
-            Hyb.text("Next improvement", left, ty, Tip.TITLE);
+            Hyb.text(StatCollector.translateToLocal("gtnhplanner.ui.power.next_improvement"), left, ty, Tip.TITLE);
             final String plus = "+" + amps(f.nextAmps() - f.amps());
             final int pw = sentenceWidth(plus, "@" + f.tier());
             sentence(right - pw, ty, Tip.TITLE, plus, "@" + f.tier());
@@ -182,16 +186,23 @@ final class PowerPanel {
                 left,
                 ty,
                 boxW,
-                "Output",
+                StatCollector.translateToLocal("gtnhplanner.ui.board.port_output"),
                 "recipes/s",
                 Fmt.compact(now.runsPerSecond()),
                 Fmt.compact(next.runsPerSecond()));
-            box(left + boxW + 4, ty, boxW, "Time", "per recipe", seconds(now.duration()), seconds(next.duration()));
+            box(
+                left + boxW + 4,
+                ty,
+                boxW,
+                StatCollector.translateToLocal("gtnhplanner.ui.task.time"),
+                StatCollector.translateToLocal("gtnhplanner.ui.power.per_recipe"),
+                seconds(now.duration()),
+                seconds(next.duration()));
             box(
                 left + 2 * (boxW + 4),
                 ty,
                 cw - 2 * (boxW + 4),
-                "Draw",
+                StatCollector.translateToLocal("gtnhplanner.ui.card.draw"),
                 "EU/t",
                 Fmt.power(now.eut()),
                 Fmt.power(next.eut()));
@@ -201,10 +212,11 @@ final class PowerPanel {
         }
         Hyb.rect(left, ty, cw, 1, Tip.RULE);
         ty += 5;
-        Hyb.text("Demand for this card", left, ty, Tip.SUBTLE);
+        Hyb.text(StatCollector.translateToLocal("gtnhplanner.ui.card.demand_for_card"), left, ty, Tip.SUBTLE);
         Hyb.textRight(Fmt.power(f.demand()) + " EU/t", right, ty, Tip.TITLE);
         Hyb.text(
-            f.shared() ? "All recipes, across the required machines." : "Across the required machines.",
+            f.shared() ? StatCollector.translateToLocal("gtnhplanner.ui.power.all_recipes")
+                : StatCollector.translateToLocal("gtnhplanner.ui.power.required_machines"),
             left,
             ty + 10,
             Tip.SUBTLE);
@@ -288,9 +300,16 @@ final class PowerPanel {
     /** The amps chip's rows: the wheel's only while "Scroll changes values" is on. */
     private static String[][] ampRows() {
         return com.gtnhplanner.ui.PlannerSettings.scrollChangesValues()
-            ? new String[][] { { "Type amps", "Click" }, { "-1", "Right click" }, { "+1 / -1", "Wheel" },
+            ? new String[][] {
+                { StatCollector.translateToLocal("gtnhplanner.ui.power.type_amps"),
+                    StatCollector.translateToLocal("gtnhplanner.ui.power.click") },
+                { "-1", StatCollector.translateToLocal("gtnhplanner.ui.power.right_click") },
+                { "+1 / -1", StatCollector.translateToLocal("gtnhplanner.ui.help.wheel") },
                 { "+10 / -10", "Ctrl+Wheel" }, { "×4 or ÷4", "Shift+Wheel" } }
-            : new String[][] { { "Type amps", "Click" }, { "-1", "Right click" } };
+            : new String[][] {
+                { StatCollector.translateToLocal("gtnhplanner.ui.power.type_amps"),
+                    StatCollector.translateToLocal("gtnhplanner.ui.power.click") },
+                { "-1", StatCollector.translateToLocal("gtnhplanner.ui.power.right_click") } };
     }
 
     static void drawGuide(final int x, final int y, final RecipeCard.Part on) {
@@ -300,7 +319,7 @@ final class PowerPanel {
         int ty = y + PAD;
         final String[][] ampRows = ampRows();
         if (on == RecipeCard.Part.AMPS) Hyb.rect(x + PAD, ty, 1, 12 + ampRows.length * LINE - 2, Tip.SUBTLE);
-        Hyb.text("Amps", left, ty, Tip.TITLE);
+        Hyb.text(StatCollector.translateToLocal("gtnhplanner.ui.toolbar.amps"), left, ty, Tip.TITLE);
         ty += 12;
         for (final String[] r : ampRows) {
             Hyb.text(r[0], left, ty, Tip.SUBTLE);
@@ -309,10 +328,15 @@ final class PowerPanel {
         }
         ty += 6;
         final boolean wheel = com.gtnhplanner.ui.PlannerSettings.scrollChangesValues();
-        final String[][] tierRows = { { "Up", wheel ? "Click, wheel up" : "Click" },
-            { "Down", wheel ? "Right click, wheel down" : "Right click" } };
+        final String[][] tierRows = {
+            { StatCollector.translateToLocal("gtnhplanner.ui.power.up"),
+                wheel ? StatCollector.translateToLocal("gtnhplanner.ui.power.click_up")
+                    : StatCollector.translateToLocal("gtnhplanner.ui.power.click") },
+            { StatCollector.translateToLocal("gtnhplanner.ui.power.down"),
+                wheel ? StatCollector.translateToLocal("gtnhplanner.ui.power.click_down")
+                    : StatCollector.translateToLocal("gtnhplanner.ui.power.right_click") } };
         if (on == RecipeCard.Part.TIER) Hyb.rect(x + PAD, ty, 1, 12 + tierRows.length * LINE - 2, Tip.SUBTLE);
-        Hyb.text("Tier", left, ty, Tip.TITLE);
+        Hyb.text(StatCollector.translateToLocal("gtnhplanner.ui.card.tier"), left, ty, Tip.TITLE);
         ty += 12;
         for (final String[] r : tierRows) {
             Hyb.text(r[0], left, ty, Tip.SUBTLE);

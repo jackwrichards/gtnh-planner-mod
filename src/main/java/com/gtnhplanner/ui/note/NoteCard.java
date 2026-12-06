@@ -6,6 +6,7 @@ import java.util.UUID;
 
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.util.ChatAllowedCharacters;
+import net.minecraft.util.StatCollector;
 
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.input.Keyboard;
@@ -332,7 +333,13 @@ public final class NoteCard extends Widget<NoteCard> implements Interactable, ID
             }
         }
         if (text.isEmpty() && !editing) {
-            Hyb.text("Double-click to write", PAD, TEXT_TOP, s, 0x90000000 | ink & 0xFFFFFF, false);
+            Hyb.text(
+                StatCollector.translateToLocal("gtnhplanner.ui.note.write"),
+                PAD,
+                TEXT_TOP,
+                s,
+                0x90000000 | ink & 0xFFFFFF,
+                false);
         } else {
             for (int i = 0; i < lay.lines()
                 .size(); i++) {
@@ -439,27 +446,27 @@ public final class NoteCard extends Widget<NoteCard> implements Interactable, ID
             final Grip grip = DrawingGrips.at(self, self.getWidth(), self.getHeight(), localX(), localY());
             if (grip == null) return null;
             return switch (grip) {
-                case TAIL, HEAD -> Tip.of("Arrow end")
-                    .action(Tip.Input.DRAG, "Reshape");
+                case TAIL, HEAD -> Tip.of(StatCollector.translateToLocal("gtnhplanner.ui.note.arrow_end"))
+                    .action(Tip.Input.DRAG, StatCollector.translateToLocal("gtnhplanner.ui.note.reshape"));
                 case BODY -> Tip.of(capital(kindWord(self)))
-                    .action(Tip.Input.DRAG, "Move")
-                    .action(Tip.Input.RIGHT, "Colour, style, delete");
-                default -> Tip.of("Resize")
-                    .action(Tip.Input.DRAG, "Drag the corner or edge");
+                    .action(Tip.Input.DRAG, StatCollector.translateToLocal("gtnhplanner.ui.actions.move"))
+                    .action(Tip.Input.RIGHT, StatCollector.translateToLocal("gtnhplanner.ui.note.colour_style_delete"));
+                default -> Tip.of(StatCollector.translateToLocal("gtnhplanner.ui.note.resize"))
+                    .action(Tip.Input.DRAG, StatCollector.translateToLocal("gtnhplanner.ui.note.drag_edge"));
             };
         }
         final Part part = partUnderMouse();
         if (part == null) return null;
         return switch (part) {
-            case DELETE -> Tip.of("Delete note");
-            case SMALLER -> Tip.of("Smaller text");
-            case BIGGER -> Tip.of("Bigger text");
-            case RESIZE -> Tip.of("Resize")
-                .action(Tip.Input.DRAG, "Drag the corner or an edge");
-            case BODY -> Tip.of("Sticky note")
+            case DELETE -> Tip.of(StatCollector.translateToLocal("gtnhplanner.ui.note.delete"));
+            case SMALLER -> Tip.of(StatCollector.translateToLocal("gtnhplanner.ui.note.smaller_text"));
+            case BIGGER -> Tip.of(StatCollector.translateToLocal("gtnhplanner.ui.note.bigger_text"));
+            case RESIZE -> Tip.of(StatCollector.translateToLocal("gtnhplanner.ui.note.resize"))
+                .action(Tip.Input.DRAG, StatCollector.translateToLocal("gtnhplanner.ui.note.drag_an_edge"));
+            case BODY -> Tip.of(StatCollector.translateToLocal("gtnhplanner.ui.note.sticky"))
                 .action(Tip.Input.LEFT, "Click: write")
-                .action(Tip.Input.DRAG, "Move")
-                .action(Tip.Input.RIGHT, "Colour, text size, delete");
+                .action(Tip.Input.DRAG, StatCollector.translateToLocal("gtnhplanner.ui.actions.move"))
+                .action(Tip.Input.RIGHT, StatCollector.translateToLocal("gtnhplanner.ui.note.colour_size_delete"));
         };
     }
 
@@ -573,15 +580,44 @@ public final class NoteCard extends Widget<NoteCard> implements Interactable, ID
         if (n == null || board == null) return;
         final List<PickList.Entry> rows = new ArrayList<>();
         if (n.isDrawing()) {
-            rows.add(PickList.Entry.of("Colour...", () -> onLive(board, NoteCard::openColours)));
+            rows.add(
+                PickList.Entry.of(
+                    StatCollector.translateToLocal("gtnhplanner.ui.note.choose_colour"),
+                    () -> onLive(board, NoteCard::openColours)));
             if (Note.ARROW.equals(n.kind())) {
                 rows.add(
-                    PickList.Entry.of("Thickness...", () -> onLive(board, c -> c.openChoices("Thickness", THICKNESS))));
-                rows.add(PickList.Entry.of("Heads...", () -> onLive(board, c -> c.openChoices("Heads", HEADS))));
+                    PickList.Entry.of(
+                        "Thickness...",
+                        () -> onLive(
+                            board,
+                            c -> c.openChoices(
+                                StatCollector.translateToLocal("gtnhplanner.ui.note.thickness"),
+                                THICKNESS))));
+                rows.add(
+                    PickList.Entry.of(
+                        "Heads...",
+                        () -> onLive(
+                            board,
+                            c -> c.openChoices(StatCollector.translateToLocal("gtnhplanner.ui.note.heads"), HEADS))));
             } else {
-                rows.add(PickList.Entry.of("Fill...", () -> onLive(board, c -> c.openChoices("Fill", FILL))));
-                rows.add(PickList.Entry.of("Border...", () -> onLive(board, c -> c.openChoices("Border", BORDER))));
-                rows.add(PickList.Entry.of("Marks...", () -> onLive(board, c -> c.openChoices("Marks", MARKS))));
+                rows.add(
+                    PickList.Entry.of(
+                        "Fill...",
+                        () -> onLive(
+                            board,
+                            c -> c.openChoices(StatCollector.translateToLocal("gtnhplanner.ui.note.fill"), FILL))));
+                rows.add(
+                    PickList.Entry.of(
+                        "Border...",
+                        () -> onLive(
+                            board,
+                            c -> c.openChoices(StatCollector.translateToLocal("gtnhplanner.ui.note.border"), BORDER))));
+                rows.add(
+                    PickList.Entry.of(
+                        "Marks...",
+                        () -> onLive(
+                            board,
+                            c -> c.openChoices(StatCollector.translateToLocal("gtnhplanner.ui.note.marks"), MARKS))));
             }
             rows.add(
                 new PickList.Entry(
@@ -598,12 +634,32 @@ public final class NoteCard extends Widget<NoteCard> implements Interactable, ID
                 getContext().getAbsMouseY());
             return;
         }
-        rows.add(PickList.Entry.of("Write on it", () -> onLive(board, NoteCard::startEditing)));
-        rows.add(PickList.Entry.of("Colour...", () -> onLive(board, NoteCard::openColours)));
         rows.add(
-            new PickList.Entry(null, "Bigger text", n.fontSizeOrDefault() + " px", Hyb.INK, false, () -> stepFont(1)));
-        rows.add(PickList.Entry.of("Smaller text", () -> stepFont(-1)));
-        rows.add(new PickList.Entry(null, "Delete note", "", Hyb.RED_INK, false, () -> session.deleteNote(noteId)));
+            PickList.Entry.of(
+                StatCollector.translateToLocal("gtnhplanner.ui.note.write_on_it"),
+                () -> onLive(board, NoteCard::startEditing)));
+        rows.add(
+            PickList.Entry.of(
+                StatCollector.translateToLocal("gtnhplanner.ui.note.choose_colour"),
+                () -> onLive(board, NoteCard::openColours)));
+        rows.add(
+            new PickList.Entry(
+                null,
+                StatCollector.translateToLocal("gtnhplanner.ui.note.bigger_text"),
+                n.fontSizeOrDefault() + " px",
+                Hyb.INK,
+                false,
+                () -> stepFont(1)));
+        rows.add(
+            PickList.Entry.of(StatCollector.translateToLocal("gtnhplanner.ui.note.smaller_text"), () -> stepFont(-1)));
+        rows.add(
+            new PickList.Entry(
+                null,
+                StatCollector.translateToLocal("gtnhplanner.ui.note.delete"),
+                "",
+                Hyb.RED_INK,
+                false,
+                () -> session.deleteNote(noteId)));
         Popup.open(
             session.panel(),
             PickList.popup("gtnhplanner_note", null, rows, false, 140),
@@ -637,25 +693,35 @@ public final class NoteCard extends Widget<NoteCard> implements Interactable, ID
 
     private static final Choices FILL = new Choices(
         Style.FILL,
-        List.of(new Choice("Tint", "tint"), new Choice("Solid", "solid"), new Choice("None", "none")));
+        List.of(
+            new Choice(StatCollector.translateToLocal("gtnhplanner.ui.note.tint"), "tint"),
+            new Choice(StatCollector.translateToLocal("gtnhplanner.ui.note.solid"), "solid"),
+            new Choice(StatCollector.translateToLocal("gtnhplanner.ui.note.none"), "none")));
     private static final Choices BORDER = new Choices(
         Style.BORDER,
-        List.of(new Choice("Solid", "solid"), new Choice("Dashed", "dashed")));
+        List.of(
+            new Choice(StatCollector.translateToLocal("gtnhplanner.ui.note.solid"), "solid"),
+            new Choice(StatCollector.translateToLocal("gtnhplanner.ui.note.dashed"), "dashed")));
     private static final Choices MARKS = new Choices(
         Style.MARKS,
         List.of(
-            new Choice("None", "none"),
-            new Choice("Dots", "dots"),
-            new Choice("Grid", "grid"),
-            new Choice("Graph", "graph"),
-            new Choice("Ruled", "ruled"),
-            new Choice("Hatch", "hatch")));
+            new Choice(StatCollector.translateToLocal("gtnhplanner.ui.note.none"), "none"),
+            new Choice(StatCollector.translateToLocal("gtnhplanner.ui.note.dots"), "dots"),
+            new Choice(StatCollector.translateToLocal("gtnhplanner.ui.note.grid"), "grid"),
+            new Choice(StatCollector.translateToLocal("gtnhplanner.ui.note.graph"), "graph"),
+            new Choice(StatCollector.translateToLocal("gtnhplanner.ui.note.ruled"), "ruled"),
+            new Choice(StatCollector.translateToLocal("gtnhplanner.ui.note.hatch"), "hatch")));
     private static final Choices THICKNESS = new Choices(
         Style.THICKNESS,
-        List.of(new Choice("Thin", "1"), new Choice("Normal", "2"), new Choice("Thick", "4")));
+        List.of(
+            new Choice(StatCollector.translateToLocal("gtnhplanner.ui.note.thin"), "1"),
+            new Choice(StatCollector.translateToLocal("gtnhplanner.ui.settings.normal"), "2"),
+            new Choice(StatCollector.translateToLocal("gtnhplanner.ui.note.thick"), "4")));
     private static final Choices HEADS = new Choices(
         Style.HEADS,
-        List.of(new Choice("One end", "end"), new Choice("Both ends", "both")));
+        List.of(
+            new Choice(StatCollector.translateToLocal("gtnhplanner.ui.note.one_end"), "end"),
+            new Choice(StatCollector.translateToLocal("gtnhplanner.ui.note.both_ends"), "both")));
 
     /** What the note has now for a style, as the value a choice sets. */
     private static String current(final Note n, final Style style) {
@@ -708,20 +774,32 @@ public final class NoteCard extends Widget<NoteCard> implements Interactable, ID
         final Note n = note();
         if (n == null) return;
         final List<PickList.Entry> rows = new ArrayList<>();
-        for (final String[] c : NoteColors.MENU) rows
-            .add(new PickList.Entry(null, "■ " + c[1], "", NoteColors.paper(c[0]), c[0].equals(n.colorTag()), () -> {
-                com.gtnhplanner.ui.sound.Sfx.ADJUST.play();
-                session.editLayout(() -> {
-                    n.setColor(c[0]);
-                    if (n.isDrawing()) {
-                        n.setBorderColor(null);
-                        n.setFillColor(null);
-                    }
-                });
-            }));
+        for (final String[] c : NoteColors.MENU) rows.add(
+            new PickList.Entry(
+                null,
+                "■ " + StatCollector.translateToLocal(c[1]),
+                "",
+                NoteColors.paper(c[0]),
+                c[0].equals(n.colorTag()),
+                () -> {
+                    com.gtnhplanner.ui.sound.Sfx.ADJUST.play();
+                    session.editLayout(() -> {
+                        n.setColor(c[0]);
+                        if (n.isDrawing()) {
+                            n.setBorderColor(null);
+                            n.setFillColor(null);
+                        }
+                    });
+                }));
         Popup.open(
             session.panel(),
-            PickList.popup("gtnhplanner_note_colour", "Colour", rows, false, 120, NoteColors.MENU.size()),
+            PickList.popup(
+                "gtnhplanner_note_colour",
+                StatCollector.translateToLocal("gtnhplanner.ui.group.colour"),
+                rows,
+                false,
+                120,
+                NoteColors.MENU.size()),
             getContext().getAbsMouseX(),
             getContext().getAbsMouseY());
     }

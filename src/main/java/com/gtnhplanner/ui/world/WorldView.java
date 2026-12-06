@@ -8,6 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.util.MovingObjectPosition;
+import net.minecraft.util.StatCollector;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.client.event.RenderWorldLastEvent;
 
@@ -162,14 +163,15 @@ public final class WorldView {
             mc.displayGuiScreen(null);
             final Node n = shown();
             if (n != null && WorldLinks.countIn(n, mc.theWorld.provider.dimensionId) == 0) {
-                note = "Its blocks are in another dimension";
+                note = StatCollector.translateToLocal("gtnhplanner.ui.world.other_dimension_blocks");
                 noteColor = Hyb.AMBER_INK;
                 noteUntil = System.currentTimeMillis() + 4000;
             }
             final com.gtnhplanner.data.flowchart.Tasks.Place p = shownPlace();
             if (p != null && p.dim() != mc.theWorld.provider.dimensionId) {
                 note = p.dimName()
-                    .isEmpty() ? "That spot is in another dimension" : "That spot is in " + p.dimName();
+                    .isEmpty() ? StatCollector.translateToLocal("gtnhplanner.ui.world.other_dimension_spot")
+                        : "That spot is in " + p.dimName();
                 noteColor = Hyb.AMBER_INK;
                 noteUntil = System.currentTimeMillis() + 4000;
             }
@@ -317,7 +319,8 @@ public final class WorldView {
             final net.minecraft.item.ItemStack machine = com.gtnhplanner.ui.Resources.item(node.machineName);
             if (machine != null) return machine.getDisplayName();
         }
-        return node.machineName != null ? node.machineName : "Machine";
+        return node.machineName != null ? node.machineName
+            : StatCollector.translateToLocal("gtnhplanner.ui.card.machine");
     }
 
     /** At the top of the screen, a passing note. */

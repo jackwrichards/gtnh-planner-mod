@@ -1,5 +1,7 @@
 package com.gtnhplanner.ui;
 
+import net.minecraft.util.StatCollector;
+
 import com.cleanroommc.modularui.api.widget.Interactable;
 import com.cleanroommc.modularui.screen.viewport.ModularGuiContext;
 import com.cleanroommc.modularui.theme.WidgetThemeEntry;
@@ -13,9 +15,11 @@ import com.gtnhplanner.ui.theme.Hyb;
  */
 final class TourOffer extends Widget<TourOffer> implements Interactable {
 
-    private static final String[] LINES = { "New to GTNH Planner?", "A quick tour shows you around",
-        "in about three minutes." };
-    private static final String TAKE = "Take the tour", SKIP = "Not now";
+    private final String[] lines = { StatCollector.translateToLocal("gtnhplanner.ui.tour.offer_title"),
+        StatCollector.translateToLocal("gtnhplanner.ui.tour.offer_begin"),
+        StatCollector.translateToLocal("gtnhplanner.ui.tour.offer_end") };
+    private final String takeLabel = StatCollector.translateToLocal("gtnhplanner.ui.help.take_tour"),
+        skipLabel = StatCollector.translateToLocal("gtnhplanner.ui.actions.not_now");
     /** The tour's note: its fill and gold. */
     private static final int FILL = 0xFF222327, GOLD = 0xFFFFD257, PAD = 9, LINE = 11, KEY_H = 15;
 
@@ -38,13 +42,13 @@ final class TourOffer extends Widget<TourOffer> implements Interactable {
     // region Geometry: the note centred in the widget, the board under it
 
     private int noteW() {
-        int w = Hyb.width(TAKE) + Hyb.width(SKIP) + 28 + 6;
-        for (final String l : LINES) w = Math.max(w, Hyb.width(l));
+        int w = Hyb.width(takeLabel) + Hyb.width(skipLabel) + 28 + 6;
+        for (final String l : lines) w = Math.max(w, Hyb.width(l));
         return w + 2 * PAD;
     }
 
     private int noteH() {
-        return PAD + LINES.length * LINE + 6 + KEY_H + PAD;
+        return PAD + lines.length * LINE + 6 + KEY_H + PAD;
     }
 
     private int noteX() {
@@ -57,7 +61,7 @@ final class TourOffer extends Widget<TourOffer> implements Interactable {
 
     /** {x, y, w, h} of a key, local. */
     private int[] key(final boolean take) {
-        final int skipW = Hyb.width(SKIP) + 14, takeW = Hyb.width(TAKE) + 14;
+        final int skipW = Hyb.width(skipLabel) + 14, takeW = Hyb.width(takeLabel) + 14;
         final int y = noteY() + noteH() - PAD - KEY_H, right = noteX() + noteW() - PAD;
         return take ? new int[] { right - skipW - 6 - takeW, y, takeW, KEY_H }
             : new int[] { right - skipW, y, skipW, KEY_H };
@@ -73,10 +77,10 @@ final class TourOffer extends Widget<TourOffer> implements Interactable {
         Hyb.rect(x + 3, y + 4, w, h, 0x66000000);
         Hyb.rect(x, y, w, h, GOLD);
         Hyb.rect(x + 1, y + 1, w - 2, h - 2, FILL);
-        for (int i = 0; i < LINES.length; i++)
-            Hyb.text(LINES[i], x + PAD, y + PAD + i * LINE, 1f, i == 0 ? GOLD : Hyb.INK, false);
-        drawKey(TAKE, key(true), mx, my, true);
-        drawKey(SKIP, key(false), mx, my, false);
+        for (int i = 0; i < lines.length; i++)
+            Hyb.text(lines[i], x + PAD, y + PAD + i * LINE, 1f, i == 0 ? GOLD : Hyb.INK, false);
+        drawKey(takeLabel, key(true), mx, my, true);
+        drawKey(skipLabel, key(false), mx, my, false);
     }
 
     private static void drawKey(final String label, final int[] r, final int mx, final int my, final boolean main) {

@@ -6,6 +6,8 @@ import java.util.function.Function;
 
 import javax.annotation.Nullable;
 
+import net.minecraft.util.StatCollector;
+
 /**
  * One placeable generator family (types.ts PowerSourceDefinition): its settings and a pure compute from settings to
  * flows and EU/t. {@code id} is stored in plans, here and on the website: never rename one that has shipped.
@@ -16,6 +18,20 @@ public record PowerSource(String id, String name, PowerGroup group, @Nullable St
 
     public PowerSource {
         settings = List.copyOf(settings);
+    }
+
+    public String localizedName() {
+        return translate("name", name);
+    }
+
+    public String localizedBlurb() {
+        return translate("blurb", blurb);
+    }
+
+    private String translate(final String field, final String fallback) {
+        final String key = "gtnhplanner.ui.power_source." + id + "." + field;
+        final String value = StatCollector.translateToLocal(key);
+        return value.equals(key) ? fallback : value;
     }
 
     public PowerModel compute(final SettingsReader read) {

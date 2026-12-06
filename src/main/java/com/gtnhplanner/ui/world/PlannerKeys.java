@@ -2,6 +2,7 @@ package com.gtnhplanner.ui.world;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.settings.KeyBinding;
+import net.minecraft.util.StatCollector;
 
 import org.lwjgl.input.Keyboard;
 
@@ -176,7 +177,9 @@ public final class PlannerKeys {
             PlannerSettings.setArLens(!PlannerSettings.arLens());
             (PlannerSettings.arLens() ? com.gtnhplanner.ui.sound.Sfx.TOGGLE_ON
                 : com.gtnhplanner.ui.sound.Sfx.TOGGLE_OFF).play();
-            WorldView.say(PlannerSettings.arLens() ? "Plan over the world: on" : "Plan over the world: off");
+            WorldView.say(
+                PlannerSettings.arLens() ? StatCollector.translateToLocal("gtnhplanner.ui.world.plan_on")
+                    : StatCollector.translateToLocal("gtnhplanner.ui.world.plan_off"));
         }
         while (LINK.isPressed()) LinkTarget.beginForCrosshair();
         while (PIN_LIST.isPressed()) {
@@ -187,7 +190,10 @@ public final class PlannerKeys {
         while (TASK_SHOW.isPressed()) {
             PlannerSettings.setTaskShow((PlannerSettings.taskShow() + 1) % PlannerSettings.TASK_SHOW_NAMES.length);
             com.gtnhplanner.ui.sound.Sfx.TOGGLE_ON.play();
-            WorldView.say("Task locations: " + PlannerSettings.TASK_SHOW_NAMES[PlannerSettings.taskShow()]);
+            WorldView.say(
+                StatCollector.translateToLocalFormatted(
+                    "gtnhplanner.ui.settings.task_locations_message",
+                    StatCollector.translateToLocal(PlannerSettings.TASK_SHOW_NAMES[PlannerSettings.taskShow()])));
         }
         // Placing a machine takes [ and ] for its size.
         if (!PlannerSettings.minimap() || LinkPicker.active()) {

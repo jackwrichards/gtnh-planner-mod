@@ -15,6 +15,7 @@ import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiPlayerInfo;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.StatCollector;
 
 import com.cleanroommc.modularui.api.UpOrDown;
 import com.cleanroommc.modularui.api.widget.Interactable;
@@ -63,7 +64,7 @@ public final class SharePanel extends ParentWidget<SharePanel> implements Intera
     private static final Pattern NAME = Pattern.compile("[A-Za-z0-9_-]{1,24}");
 
     private static final ExecutorService NET = Executors.newSingleThreadExecutor(r -> {
-        final Thread t = new Thread(r, "GTNH Planner sharing");
+        final Thread t = new Thread(r, StatCollector.translateToLocal("gtnhplanner.ui.share.title"));
         t.setDaemon(true);
         return t;
     });
@@ -133,7 +134,7 @@ public final class SharePanel extends ParentWidget<SharePanel> implements Intera
         final String[] text = { "" };
         field = new TextFieldWidget().value(new StringValue.Dynamic(() -> text[0], s -> text[0] = s == null ? "" : s));
         field.setMaxLength(24)
-            .hintText("Type a name")
+            .hintText(StatCollector.translateToLocal("gtnhplanner.ui.share.search_name"))
             .pos(PAD, fieldY)
             .size(boxW - 2 * PAD, FIELD_H);
         field.setEnabled(owns());
@@ -187,7 +188,7 @@ public final class SharePanel extends ParentWidget<SharePanel> implements Intera
     private <T> void call(final Call<T> work, final Consumer<T> done, final Consumer<String> failed) {
         final String token = Account.token();
         if (token == null) {
-            failed.accept("Sign in to share");
+            failed.accept(StatCollector.translateToLocal("gtnhplanner.ui.share.sign_in_to_share"));
             return;
         }
         NET.execute(() -> {
@@ -198,7 +199,7 @@ public final class SharePanel extends ParentWidget<SharePanel> implements Intera
                 });
             } catch (final IOException | RuntimeException e) {
                 GtnhPlanner.LOG.debug("Sharing: a call failed", e);
-                final String why = e instanceof final CloudApi.Refused r ? refused(r) : "Your account could not be reached";
+                final String why = e instanceof final CloudApi.Refused r ? refused(r) : StatCollector.translateToLocal("gtnhplanner.ui.share.unreachable_account");
                 onClient(() -> {
                     if (isValid()) failed.accept(why);
                 });
@@ -218,10 +219,12 @@ public final class SharePanel extends ParentWidget<SharePanel> implements Intera
 
     /** What the site said no with, as one plain line. */
     private static String refused(final CloudApi.Refused r) {
-        if (r.status == 401) return "Your sign-in ran out";
-        if (r.status == 429) return "Too many tries so wait a moment";
+        if (r.status == 401) return StatCollector.translateToLocal("gtnhplanner.ui.share.expired_sign_in");
+        if (r.status == 429) return StatCollector.translateToLocal("gtnhplanner.ui.share.try_later");
         final String said = r.getMessage();
-        if (said == null || said.isBlank() || said.startsWith("the site answered")) return "That did not work";
+        if (said == null || said.isBlank()
+            || said.startsWith(StatCollector.translateToLocal("gtnhplanner.ui.share.site_response")))
+            return StatCollector.translateToLocal("gtnhplanner.ui.share.failure");
         final String line = Character.toUpperCase(said.charAt(0)) + said.substring(1);
         return line.endsWith(".") ? line.substring(0, line.length() - 1) : line;
     }
@@ -275,7 +278,7 @@ public final class SharePanel extends ParentWidget<SharePanel> implements Intera
 
     private void add(final String id, final String username) {
         if (doc.creating()) {
-            error = "The plan is still being made in your account";
+            error = StatCollector.translateToLocal("gtnhplanner.ui.share.plan_pending");
             return;
         }
         if (!busy.add(id)) return;
@@ -403,22 +406,32 @@ public final class SharePanel extends ParentWidget<SharePanel> implements Intera
         final String me = Account.userId();
         final boolean owns = owns();
 
-        Hyb.text("Plan together", PAD, (TITLE - 8) / 2f + 1, Hyb.INK);
+        Hyb.text(
+            StatCollector.translateToLocal("gtnhplanner.ui.share.collaborate"),
+            PAD,
+            (TITLE - 8) / 2f + 1,
+            Hyb.INK);
         final int[] close = { boxW - 4 - 14, (TITLE - 14) / 2, 14, 14 };
         final boolean closeHot = in(close, mx, my);
         if (closeHot) Hyb.rect(close[0], close[1], close[2], close[3], CONTROL_HOVER);
         cross(close[0] + close[2] / 2f, close[1] + close[3] / 2f, closeHot ? Hyb.INK : Hyb.MUTED);
         hits.add(new Hit(Kind.CLOSE, close[0], close[1], close[0] + close[2], close[1] + close[3], null));
         Hyb.rect(1, TITLE, boxW - 2, 1, CardPaint.HAIR);
-        final String says = owns ? "People you add can edit this plan with you" : "Only the owner can add people";
+        final String says = owns ? StatCollector.translateToLocal("gtnhplanner.ui.share.members_edit_with_you")
+            : StatCollector.translateToLocal("gtnhplanner.ui.share.owner_only");
         Hyb.text(
-            Hyb.width(says) <= boxW - 2 * PAD ? says : owns ? "People you add can edit it" : says,
+            Hyb.width(says) <= boxW - 2 * PAD ? says
+                : owns ? StatCollector.translateToLocal("gtnhplanner.ui.share.members_can_edit") : says,
             PAD,
             TITLE + 8,
             Hyb.MUTED);
 
         // Who can edit it: the owner, then the members.
-        Hyb.text("WHO CAN EDIT", PAD, PEOPLE_Y - LABEL + 2, LABEL_INK);
+        Hyb.text(
+            StatCollector.translateToLocal("gtnhplanner.ui.share.who_can_edit"),
+            PAD,
+            PEOPLE_Y - LABEL + 2,
+            LABEL_INK);
         final List<LiveClient.Member> people = new ArrayList<>();
         if (owner != null) people.add(owner);
         for (final LiveClient.Member m : members) if (owner == null || !owner.id()
@@ -431,26 +444,42 @@ public final class SharePanel extends ParentWidget<SharePanel> implements Intera
                 .equals(m.id()), mine = m.id()
                     .equals(me);
             person(m.username() + (mine ? " (you)" : ""), m.username(), m.id(), y, mx, my);
-            if (isOwner) Hyb.textRight("Owner", boxW - PAD, y + 4, Hyb.MUTED);
+            if (isOwner) Hyb
+                .textRight(StatCollector.translateToLocal("gtnhplanner.ui.share.owner"), boxW - PAD, y + 4, Hyb.MUTED);
             else if (busy.contains(m.id())) Hyb.textRight("...", boxW - PAD, y + 4, Hyb.MUTED);
-            else if (owns) key("Remove", Kind.REMOVE, m.id(), y, mx, my);
-            else if (mine) key("Leave", Kind.LEAVE, m.id(), y, mx, my);
+            else if (owns)
+                key(StatCollector.translateToLocal("gtnhplanner.ui.share.remove"), Kind.REMOVE, m.id(), y, mx, my);
+            else if (mine)
+                key(StatCollector.translateToLocal("gtnhplanner.ui.share.leave"), Kind.LEAVE, m.id(), y, mx, my);
         }
-        if (people.isEmpty()) Hyb.text("Looking...", PAD, PEOPLE_Y + 4, Hyb.MUTED);
+        if (people.isEmpty())
+            Hyb.text(StatCollector.translateToLocal("gtnhplanner.ui.share.looking"), PAD, PEOPLE_Y + 4, Hyb.MUTED);
 
         if (owns) {
             // The signed-in players in this game.
-            Hyb.text("IN THIS GAME", PAD, gameY - LABEL + 2, LABEL_INK);
+            Hyb.text(
+                StatCollector.translateToLocal("gtnhplanner.ui.share.in_this_game"),
+                PAD,
+                gameY - LABEL + 2,
+                LABEL_INK);
             // Asked again only when the player says so: the service limits how often.
             if (inGame != null) {
-                final String again = "Look again";
+                final String again = StatCollector.translateToLocal("gtnhplanner.ui.share.refresh");
                 final int ax = boxW - PAD - Hyb.width(again), ay = gameY - LABEL + 2;
                 final boolean hot = mx >= ax && mx < boxW - PAD && my >= ay - 2 && my < ay + 9;
                 Hyb.text(again, ax, ay, hot ? 0xFFFFFFFF : 0xFF9FD9E6);
                 hits.add(new Hit(Kind.LOOK_AGAIN, ax, ay - 2, boxW - PAD, ay + 9, null));
             }
-            if (inGame == null) Hyb.text("Looking for players...", PAD, gameY + 4, Hyb.MUTED);
-            else if (inGame.isEmpty()) Hyb.text("Nobody else here is signed in", PAD, gameY + 4, Hyb.MUTED);
+            if (inGame == null) Hyb.text(
+                StatCollector.translateToLocal("gtnhplanner.ui.share.looking_for_players"),
+                PAD,
+                gameY + 4,
+                Hyb.MUTED);
+            else if (inGame.isEmpty()) Hyb.text(
+                StatCollector.translateToLocal("gtnhplanner.ui.share.no_signed_in_players"),
+                PAD,
+                gameY + 4,
+                Hyb.MUTED);
             else {
                 gameScroll = clampScroll(gameScroll, inGame.size(), gameRows);
                 for (int i = 0; i < gameRows && i + gameScroll < inGame.size(); i++) {
@@ -467,10 +496,18 @@ public final class SharePanel extends ParentWidget<SharePanel> implements Intera
             }
 
             // Every account, by the start of its name.
-            Hyb.text("FIND AN ACCOUNT", PAD, fieldY - LABEL + 2, LABEL_INK);
-            if (searching && found.isEmpty()) Hyb.text("Searching...", PAD, foundY + 4, Hyb.MUTED);
-            else if (found.isEmpty() && !searched.isEmpty() && searched.equals(typed))
-                Hyb.text("No one by that name", PAD, foundY + 4, Hyb.MUTED);
+            Hyb.text(
+                StatCollector.translateToLocal("gtnhplanner.ui.share.find_account"),
+                PAD,
+                fieldY - LABEL + 2,
+                LABEL_INK);
+            if (searching && found.isEmpty())
+                Hyb.text(StatCollector.translateToLocal("gtnhplanner.ui.share.searching"), PAD, foundY + 4, Hyb.MUTED);
+            else if (found.isEmpty() && !searched.isEmpty() && searched.equals(typed)) Hyb.text(
+                StatCollector.translateToLocal("gtnhplanner.ui.share.no_matching_account"),
+                PAD,
+                foundY + 4,
+                Hyb.MUTED);
             foundScroll = clampScroll(foundScroll, found.size(), foundRows);
             for (int i = 0; i < foundRows && i + foundScroll < found.size(); i++) {
                 final CloudApi.Account a = found.get(i + foundScroll);
@@ -480,8 +517,11 @@ public final class SharePanel extends ParentWidget<SharePanel> implements Intera
             }
         }
         // What went wrong, in one line: the site's own words when they fit, never cut.
-        if (error != null)
-            Hyb.text(Hyb.width(error) <= boxW - 2 * PAD ? error : "That did not work", PAD, boxH - 14, Hyb.AMBER_INK);
+        if (error != null) Hyb.text(
+            Hyb.width(error) <= boxW - 2 * PAD ? error : StatCollector.translateToLocal("gtnhplanner.ui.share.failure"),
+            PAD,
+            boxH - 14,
+            Hyb.AMBER_INK);
     }
 
     /** A person's row: lit under the mouse, their face and what they are called. Returns where the label ends. */
@@ -495,9 +535,16 @@ public final class SharePanel extends ParentWidget<SharePanel> implements Intera
 
     /** A row's Add key, or that they are in already, or on their way. */
     private void addKey(final String id, final String username, final int y, final int mx, final int my) {
-        if (isMember(id)) Hyb.textRight("Can edit", boxW - PAD, y + 4, Hyb.MUTED);
+        if (isMember(id)) Hyb
+            .textRight(StatCollector.translateToLocal("gtnhplanner.ui.share.can_edit"), boxW - PAD, y + 4, Hyb.MUTED);
         else if (busy.contains(id)) Hyb.textRight("Adding...", boxW - PAD, y + 4, Hyb.MUTED);
-        else key("Add", Kind.ADD, new String[] { id, username }, y, mx, my);
+        else key(
+            StatCollector.translateToLocal("gtnhplanner.ui.share.add"),
+            Kind.ADD,
+            new String[] { id, username },
+            y,
+            mx,
+            my);
     }
 
     /** A small key at a row's right end. */

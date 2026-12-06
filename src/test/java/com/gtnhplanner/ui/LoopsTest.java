@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
 
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import com.gtnhplanner.data.flowchart.Edge;
@@ -16,6 +17,11 @@ import com.gtnhplanner.data.flowchart.balancer.UpToLoop;
 
 /** Dead loops and clog locks on the board ({@link Loops}), case for case with the website's {@code loops.test.ts}. */
 class LoopsTest {
+
+    @BeforeAll
+    static void loadEnglish() throws Exception {
+        TestLanguage.loadEnglish();
+    }
 
     private static final UpToLoop.Kind DEAD = UpToLoop.Kind.DEAD_LOOP, CLOG = UpToLoop.Kind.CLOG_LOCK;
 

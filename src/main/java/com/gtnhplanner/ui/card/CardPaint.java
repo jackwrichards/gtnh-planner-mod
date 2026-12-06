@@ -3,6 +3,7 @@ package com.gtnhplanner.ui.card;
 import javax.annotation.Nullable;
 
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.StatCollector;
 
 import org.lwjgl.opengl.GL11;
 
@@ -232,7 +233,7 @@ public final class CardPaint {
         Hyb.rect(bx + 1, cy + 1, bw - 2, 1, 0xB3000000);
         if (fixed != null || number == null) {
             Hyb.textCentered(
-                fixed != null ? fixed : "Set",
+                fixed != null ? fixed : StatCollector.translateToLocal("gtnhplanner.ui.set"),
                 bx + bw / 2f,
                 cy + 1,
                 fixed == null && prompt ? prompt() : 0xFF6F737C);
@@ -431,7 +432,6 @@ public final class CardPaint {
     }
 
     /** Under a count the plan waits for (nothing set anywhere): what to do, pulsing gold with the drawers' Set rate. */
-    public static final String SET_COUNT = "(set count)";
 
     // region Tiles and the well (the website's pass 3)
 

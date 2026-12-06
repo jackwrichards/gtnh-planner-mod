@@ -28,10 +28,10 @@ public final class PlannerSettings {
     /** Where the minimap sits on the screen. */
     public enum Corner {
 
-        TOP_RIGHT("Top right"),
-        TOP_LEFT("Top left"),
-        BOTTOM_RIGHT("Bottom right"),
-        BOTTOM_LEFT("Bottom left");
+        TOP_RIGHT("gtnhplanner.ui.settings.top_right"),
+        TOP_LEFT("gtnhplanner.ui.settings.top_left"),
+        BOTTOM_RIGHT("gtnhplanner.ui.settings.bottom_right"),
+        BOTTOM_LEFT("gtnhplanner.ui.settings.bottom_left");
 
         public final String label;
 
@@ -42,14 +42,16 @@ public final class PlannerSettings {
 
     /** The minimap's sizes, in GUI pixels. */
     public static final int[] MINIMAP_SIZES = { 110, 160, 220, 300 };
-    public static final String[] MINIMAP_SIZE_NAMES = { "Small", "Medium", "Large", "Huge" };
+    public static final String[] MINIMAP_SIZE_NAMES = { "gtnhplanner.ui.settings.small",
+        "gtnhplanner.ui.settings.medium", "gtnhplanner.ui.settings.large", "gtnhplanner.ui.settings.huge" };
     /** The minimap's zoom steps (world units per screen pixel inverted: board pixels drawn per screen pixel). */
     /** The minimap's zoom steps: past the board's glance zoom (0.45) it draws whole cards, as the board does. */
     public static final float[] MINIMAP_ZOOMS = { 0.04f, 0.06f, 0.09f, 0.13f, 0.18f, 0.25f, 0.35f, 0.5f, 0.71f, 1f };
     /** How far away linked machines show their AR panels, in blocks. */
     public static final int[] AR_RANGES = { 16, 32, 64, 128 };
     /** The planner's sounds against the vanilla click's loudness (Normal matches it). */
-    public static final String[] SOUND_NAMES = { "Off", "Quiet", "Normal", "Loud" };
+    public static final String[] SOUND_NAMES = { "gtnhplanner.ui.settings.off", "gtnhplanner.ui.settings.quiet",
+        "gtnhplanner.ui.settings.normal", "gtnhplanner.ui.settings.loud" };
     public static final float[] SOUND_GAINS = { 0f, 0.5f, 1f, 1.7f };
 
     private static Properties props;
@@ -271,7 +273,8 @@ public final class PlannerSettings {
     }
 
     /** What each wire over the world says it carries: on every wire, on the wires of the machine looked at, or none. */
-    public static final String[] AR_WIRE_LABEL_NAMES = { "Always", "Where you look", "Off" };
+    public static final String[] AR_WIRE_LABEL_NAMES = { "gtnhplanner.ui.settings.always",
+        "gtnhplanner.ui.settings.where_you_look", "gtnhplanner.ui.settings.off" };
 
     public static final int WIRE_LABELS_ALWAYS = 0, WIRE_LABELS_LOOKED = 1, WIRE_LABELS_OFF = 2;
 
@@ -286,7 +289,8 @@ public final class PlannerSettings {
     /**
      * How placed machines show in the world: see-through ghosts, solid blocks, or not at all (wires and labels only).
      */
-    public static final String[] AR_GHOST_NAMES = { "See-through", "Solid", "Hidden" };
+    public static final String[] AR_GHOST_NAMES = { "gtnhplanner.ui.settings.ghost_translucent",
+        "gtnhplanner.ui.settings.solid", "gtnhplanner.ui.settings.hidden" };
 
     public static final int GHOSTS_SEE_THROUGH = 0, GHOSTS_SOLID = 1, GHOSTS_HIDDEN = 2;
 
@@ -324,7 +328,8 @@ public final class PlannerSettings {
     // region Task locations in the world
 
     /** What shows of a task's locations without Show being pressed: all, those within the distance, or none. */
-    public static final String[] TASK_SHOW_NAMES = { "Always", "When near", "Never" };
+    public static final String[] TASK_SHOW_NAMES = { "gtnhplanner.ui.settings.always", "gtnhplanner.ui.settings.near",
+        "gtnhplanner.ui.settings.never" };
 
     public static final int TASK_ALWAYS = 0, TASK_NEAR = 1, TASK_NEVER = 2;
     /** How near is near, in blocks. */
@@ -460,7 +465,8 @@ public final class PlannerSettings {
      * below 2, where a step smaller is too small to read); Large is NEI's own; Small and Tiny are a step and two below
      * Normal.
      */
-    public static final String[] SIZE_NAMES = { "Tiny", "Small", "Normal", "Large" };
+    public static final String[] SIZE_NAMES = { "gtnhplanner.ui.settings.tiny", "gtnhplanner.ui.settings.small",
+        "gtnhplanner.ui.settings.normal", "gtnhplanner.ui.settings.large" };
     public static final int SIZE_NORMAL = 2, SIZE_LARGE = 3;
 
     public static int size() {

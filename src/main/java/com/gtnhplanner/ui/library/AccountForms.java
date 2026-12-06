@@ -7,6 +7,7 @@ import java.util.function.Consumer;
 import javax.annotation.Nullable;
 
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.StatCollector;
 import net.minecraftforge.fluids.FluidStack;
 
 import com.cleanroommc.modularui.api.widget.Interactable;
@@ -92,23 +93,23 @@ public final class AccountForms {
         if (plan.getPostId() == null) return List.of(
             new PickList.Entry(
                 null,
-                "Post a copy to Community...",
-                "for other players",
+                StatCollector.translateToLocal("gtnhplanner.ui.account.post_copy"),
+                StatCollector.translateToLocal("gtnhplanner.ui.account.other_players"),
                 Hyb.INK,
                 false,
                 () -> post(parent, session, plan, false, null, null)));
         return List.of(
             new PickList.Entry(
                 null,
-                "Update in Community...",
-                "with the plan as it is",
+                StatCollector.translateToLocal("gtnhplanner.ui.account.update_community"),
+                StatCollector.translateToLocal("gtnhplanner.ui.account.with_current_plan"),
                 Hyb.INK,
                 false,
                 () -> post(parent, session, plan, false, null, null)),
             new PickList.Entry(
                 null,
-                "Post a new copy to Community...",
-                "a post of its own",
+                StatCollector.translateToLocal("gtnhplanner.ui.account.new_community_copy"),
+                StatCollector.translateToLocal("gtnhplanner.ui.account.own_post"),
                 Hyb.INK,
                 false,
                 () -> post(parent, session, plan, true, null, null)));
@@ -305,8 +306,12 @@ public final class AccountForms {
             super(popup);
             this.then = then;
             final String last = Account.lastUsername();
-            username = field("Username", last == null ? "" : last, 44);
-            password = new PasswordField("Password").onEnter(this::submit);
+            username = field(
+                StatCollector.translateToLocal("gtnhplanner.ui.account.username"),
+                last == null ? "" : last,
+                44);
+            password = new PasswordField(StatCollector.translateToLocal("gtnhplanner.ui.account.password"))
+                .onEnter(this::submit);
             password.pos(PAD, 78)
                 .size(W - 2 * PAD, FIELD_H);
             child(password);
@@ -331,18 +336,20 @@ public final class AccountForms {
 
         @Override
         String title() {
-            return create ? "Create an account" : "Sign in";
+            return create ? StatCollector.translateToLocal("gtnhplanner.ui.account.create_title")
+                : StatCollector.translateToLocal("gtnhplanner.ui.toolbar.sign_in");
         }
 
         @Override
         String subtitle() {
-            return create ? "To share plans with other players" : "To share plans and edit your posts";
+            return create ? StatCollector.translateToLocal("gtnhplanner.ui.account.share_tip")
+                : StatCollector.translateToLocal("gtnhplanner.ui.account.share_edit_tip");
         }
 
         @Override
         void labels() {
-            Hyb.text("USERNAME", PAD, 34, 0xFF7A7C84);
-            Hyb.text("PASSWORD", PAD, 68, 0xFF7A7C84);
+            Hyb.text(StatCollector.translateToLocal("gtnhplanner.ui.account.username_heading"), PAD, 34, 0xFF7A7C84);
+            Hyb.text(StatCollector.translateToLocal("gtnhplanner.ui.account.password_heading"), PAD, 68, 0xFF7A7C84);
         }
 
         @Override
@@ -352,17 +359,19 @@ public final class AccountForms {
 
         @Override
         String button() {
-            return create ? "Create account" : "Sign in";
+            return create ? StatCollector.translateToLocal("gtnhplanner.ui.account.create")
+                : StatCollector.translateToLocal("gtnhplanner.ui.toolbar.sign_in");
         }
 
         @Override
         String busyButton() {
-            return create ? "Creating..." : "Signing in...";
+            return create ? "Creating..." : StatCollector.translateToLocal("gtnhplanner.ui.account.signing_in");
         }
 
         @Override
         String link() {
-            return create ? "Have an account? Sign in" : "No account yet? Create one";
+            return create ? StatCollector.translateToLocal("gtnhplanner.ui.account.have_account")
+                : StatCollector.translateToLocal("gtnhplanner.ui.account.no_account");
         }
 
         @Override
@@ -377,7 +386,7 @@ public final class AccountForms {
             final String name = username.getText()
                 .trim(), pass = password.text();
             if (name.isEmpty() || pass.isEmpty()) {
-                error = "Type your username and password";
+                error = StatCollector.translateToLocal("gtnhplanner.ui.account.type_credentials");
                 return;
             }
             busy = true;
@@ -413,10 +422,13 @@ public final class AccountForms {
             super(popup);
             fullDescription = initialDescription;
             icon = initialIcon;
-            title = field("Title", initialTitle, 44);
+            title = field(StatCollector.translateToLocal("gtnhplanner.ui.account.title"), initialTitle, 44);
             title.pos(PAD + SLOT + 4, 44)
                 .size(W - 2 * PAD - SLOT - 4, FIELD_H);
-            description = field("A line about it (optional)", oneLine(initialDescription), 78);
+            description = field(
+                StatCollector.translateToLocal("gtnhplanner.ui.account.about_placeholder"),
+                oneLine(initialDescription),
+                78);
         }
 
         /** What could be picked as the icon. */
@@ -429,8 +441,8 @@ public final class AccountForms {
 
         @Override
         void labels() {
-            Hyb.text("ICON AND TITLE", PAD, 34, 0xFF7A7C84);
-            Hyb.text("ABOUT IT", PAD, 68, 0xFF7A7C84);
+            Hyb.text(StatCollector.translateToLocal("gtnhplanner.ui.account.icon_and_title"), PAD, 34, 0xFF7A7C84);
+            Hyb.text(StatCollector.translateToLocal("gtnhplanner.ui.account.about"), PAD, 68, 0xFF7A7C84);
             final boolean hot = !busy && over(PAD, 44, SLOT, SLOT);
             Hyb.rect(PAD, 44, SLOT, SLOT, hot ? CYAN : 0xFF4A4C54);
             Hyb.rect(PAD + 1, 45, SLOT - 2, SLOT - 2, 0xFF1B1D21);
@@ -467,7 +479,14 @@ public final class AccountForms {
         /** The choices as a list under the slot, "No icon" first when there is one. */
         private void pickIcon() {
             final List<PickList.Entry> rows = new ArrayList<>();
-            if (icon != null) rows.add(new PickList.Entry(null, "No icon", "", Hyb.MUTED, false, () -> icon = null));
+            if (icon != null) rows.add(
+                new PickList.Entry(
+                    null,
+                    StatCollector.translateToLocal("gtnhplanner.ui.account.no_icon"),
+                    "",
+                    Hyb.MUTED,
+                    false,
+                    () -> icon = null));
             for (final CommunityApi.Resource r : choices()) {
                 final boolean current = icon != null && icon.kind()
                     .equals(r.kind())
@@ -476,12 +495,17 @@ public final class AccountForms {
                 rows.add(new PickList.Entry(rowIcon(r), r.name(), "", Hyb.INK, current, () -> icon = r));
             }
             if (rows.isEmpty()) {
-                error = "Nothing to pick: the plan has no items or fluids yet";
+                error = StatCollector.translateToLocal("gtnhplanner.ui.account.no_items_for_icon");
                 return;
             }
             Popup.open(
                 getPanel(),
-                PickList.popup("gtnhplanner_post_icon", "Its icon", rows, rows.size() > 10, 170),
+                PickList.popup(
+                    "gtnhplanner_post_icon",
+                    StatCollector.translateToLocal("gtnhplanner.ui.account.choose_icon"),
+                    rows,
+                    rows.size() > 10,
+                    170),
                 getArea().x + PAD,
                 getArea().y + 44 + SLOT + 2);
         }
@@ -546,14 +570,16 @@ public final class AccountForms {
 
         @Override
         String title() {
-            if (posted) return wasUpdate ? "Updated!" : "Published!";
-            return update ? "Update your post" : "Post to Community";
+            if (posted) return wasUpdate ? StatCollector.translateToLocal("gtnhplanner.ui.account.updated")
+                : StatCollector.translateToLocal("gtnhplanner.ui.account.published");
+            return update ? StatCollector.translateToLocal("gtnhplanner.ui.account.update_post")
+                : StatCollector.translateToLocal("gtnhplanner.ui.account.post_title");
         }
 
         @Override
         String subtitle() {
-            if (posted) return "Everyone can find it in Community";
-            return update ? "With the plan as it is now; its votes stay"
+            if (posted) return StatCollector.translateToLocal("gtnhplanner.ui.account.public_tip");
+            return update ? StatCollector.translateToLocal("gtnhplanner.ui.account.update_tip")
                 : "As " + Account.username() + ", for everyone to find";
         }
 
@@ -575,8 +601,9 @@ public final class AccountForms {
 
         @Override
         String button() {
-            if (posted) return "Done";
-            return update ? "Update post" : "Publish";
+            if (posted) return StatCollector.translateToLocal("gtnhplanner.ui.account.done");
+            return update ? StatCollector.translateToLocal("gtnhplanner.ui.account.update")
+                : StatCollector.translateToLocal("gtnhplanner.ui.account.publish");
         }
 
         @Override
@@ -588,7 +615,8 @@ public final class AccountForms {
         @Nullable
         String link() {
             if (posted) return null;
-            return update ? "Publish it as a new one instead" : "Not " + Account.username() + "? Sign out";
+            return update ? StatCollector.translateToLocal("gtnhplanner.ui.account.publish_as_new")
+                : "Not " + Account.username() + "? Sign out";
         }
 
         @Override
@@ -612,12 +640,12 @@ public final class AccountForms {
             final Posting.Face f = face();
             if (f.title()
                 .isEmpty()) {
-                error = "Give it a title";
+                error = StatCollector.translateToLocal("gtnhplanner.ui.account.title_required");
                 return;
             }
             if (plan.getNodes()
                 .isEmpty()) {
-                error = "Add a recipe first: Community takes no empty plans";
+                error = StatCollector.translateToLocal("gtnhplanner.ui.account.empty_plan");
                 return;
             }
             busy = true;
@@ -673,17 +701,17 @@ public final class AccountForms {
 
         @Override
         String title() {
-            return "Edit your post";
+            return StatCollector.translateToLocal("gtnhplanner.ui.account.edit_post");
         }
 
         @Override
         String subtitle() {
-            return "Its plan, votes and comments stay";
+            return StatCollector.translateToLocal("gtnhplanner.ui.account.edit_tip");
         }
 
         @Override
         String button() {
-            return "Save";
+            return StatCollector.translateToLocal("gtnhplanner.ui.actions.save");
         }
 
         @Override
@@ -693,7 +721,7 @@ public final class AccountForms {
 
         @Override
         String link() {
-            return "Cancel";
+            return StatCollector.translateToLocal("gtnhplanner.ui.actions.cancel");
         }
 
         @Override
@@ -707,7 +735,7 @@ public final class AccountForms {
             final Posting.Face f = face();
             if (f.title()
                 .isEmpty()) {
-                error = "Give it a title";
+                error = StatCollector.translateToLocal("gtnhplanner.ui.account.title_required");
                 return;
             }
             busy = true;
@@ -756,6 +784,7 @@ public final class AccountForms {
     public static void signOut(final Consumer<String> told) {
         final String who = Account.username();
         Account.signOut();
-        told.accept(who == null ? "Signed out" : "Signed out of " + who);
+        told.accept(
+            who == null ? StatCollector.translateToLocal("gtnhplanner.ui.account.signed_out") : "Signed out of " + who);
     }
 }

@@ -1,5 +1,7 @@
 package com.gtnhplanner.power;
 
+import net.minecraft.util.StatCollector;
+
 /** The picker's columns, in the website's order (registry.ts POWER_GROUPS). */
 public enum PowerGroup {
 
@@ -20,6 +22,10 @@ public enum PowerGroup {
     public final String id;
     public final String title;
     public final String blurb;
+
+    public String localizedTitle() {
+        return StatCollector.translateToLocal("gtnhplanner.ui.power_group." + id);
+    }
 
     PowerGroup(final String id, final String title, final String blurb) {
         this.id = id;

@@ -45,17 +45,17 @@ public final class NoteColors {
 
     /** The colours the note menu offers, in order, with their names. */
     public static final List<String[]> MENU = List.of(
-        new String[] { "yellow", "Yellow" },
-        new String[] { "orange", "Orange" },
-        new String[] { "pink", "Pink" },
-        new String[] { "scarlet", "Red" },
-        new String[] { "lime", "Lime" },
-        new String[] { "emerald", "Green" },
-        new String[] { "light_blue", "Light blue" },
-        new String[] { "azure", "Blue" },
-        new String[] { "purple", "Purple" },
-        new String[] { "white", "White" },
-        new String[] { "steel", "Grey" });
+        new String[] { "yellow", "gtnhplanner.ui.note.colour_yellow" },
+        new String[] { "orange", "gtnhplanner.ui.note.colour_orange" },
+        new String[] { "pink", "gtnhplanner.ui.note.colour_pink" },
+        new String[] { "scarlet", "gtnhplanner.ui.note.colour_scarlet" },
+        new String[] { "lime", "gtnhplanner.ui.note.colour_lime" },
+        new String[] { "emerald", "gtnhplanner.ui.note.colour_emerald" },
+        new String[] { "light_blue", "gtnhplanner.ui.note.colour_light_blue" },
+        new String[] { "azure", "gtnhplanner.ui.note.colour_azure" },
+        new String[] { "purple", "gtnhplanner.ui.note.colour_purple" },
+        new String[] { "white", "gtnhplanner.ui.note.colour_white" },
+        new String[] { "steel", "gtnhplanner.ui.note.colour_steel" });
 
     /** The tag's swatch, opaque; an unknown tag reads as yellow. */
     public static int swatch(final String tag) {

@@ -10,6 +10,7 @@ import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.inventory.GuiContainer;
 import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.StatCollector;
 
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.GL11;
@@ -77,12 +78,25 @@ public final class PlanMenu implements IContainerDrawHandler, IContainerInputHan
     private void offerPlans(final PlanButton button) {
         final Plan plan = Plan.getInstance();
         final List<Row> list = new ArrayList<>();
-        list.add(new Row(null, "+ New plan", "", false, NEW_INK, () -> offerMachines(button, -1)));
+        list.add(
+            new Row(
+                null,
+                StatCollector.translateToLocal("gtnhplanner.ui.library.new_plan"),
+                "",
+                false,
+                NEW_INK,
+                () -> offerMachines(button, -1)));
         for (final int i : plan.byRecency()) {
             final boolean open = i == plan.getActiveIndex();
-            list.add(new Row(null, planName(i), open ? "current" : "", open, () -> offerMachines(button, i)));
+            list.add(
+                new Row(
+                    null,
+                    planName(i),
+                    open ? StatCollector.translateToLocal("gtnhplanner.nei.plan_menu.current") : "",
+                    open,
+                    () -> offerMachines(button, i)));
         }
-        open(button, "Which plan to add to?", list);
+        open(button, StatCollector.translateToLocal("gtnhplanner.nei.plan_menu.pick_plan"), list);
     }
 
     private void offerMachines(final PlanButton button, final int plan) {
@@ -100,7 +114,7 @@ public final class PlanMenu implements IContainerDrawHandler, IContainerInputHan
                 add(button, plan, c);
             }));
         }
-        open(button, "Which machine to use?", list);
+        open(button, StatCollector.translateToLocal("gtnhplanner.nei.plan_menu.pick_machine"), list);
     }
 
     /** The machine the tab was last added on, else the first. */
@@ -157,16 +171,19 @@ public final class PlanMenu implements IContainerDrawHandler, IContainerInputHan
         final Plan p = Plan.getInstance();
         final boolean machines = button.choices()
             .size() > 1;
-        lines.add("Add to a plan");
-        lines.add("§7Click: choose the plan (or a new one)" + (machines ? " and the machine" : ""));
-        String quick = "add to " + planName(p.getActiveIndex());
+        lines.add(StatCollector.translateToLocal("gtnhplanner.nei.plan_menu.add"));
+        lines.add(
+            "§7" + (machines ? StatCollector.translateToLocal("gtnhplanner.nei.plan_menu.choose_plan_machine")
+                : StatCollector.translateToLocal("gtnhplanner.nei.plan_menu.choose_plan")));
+        final String plan = planName(p.getActiveIndex());
+        String quick = StatCollector.translateToLocalFormatted("gtnhplanner.nei.plan_menu.quick_plan", plan);
         if (machines) {
             final MachineChoices.Choice last = lastPick(button);
-            quick += ", using " + last.label()
-                + (last.detail()
-                    .isEmpty() ? "" : " (" + last.detail() + ")");
+            final String machine = last.label() + (last.detail()
+                .isEmpty() ? "" : " (" + last.detail() + ")");
+            quick = StatCollector.translateToLocalFormatted("gtnhplanner.nei.plan_menu.quick_machine", plan, machine);
         }
-        lines.add("§7Shift-click: " + quick);
+        lines.add("§7" + quick);
         return lines;
     }
 

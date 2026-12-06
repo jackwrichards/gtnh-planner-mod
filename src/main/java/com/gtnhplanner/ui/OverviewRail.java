@@ -10,6 +10,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.StatCollector;
 
 import org.lwjgl.opengl.GL11;
 
@@ -74,7 +75,7 @@ final class OverviewRail extends ParentWidget<OverviewRail>
     /** The line under the mouse: a faint gold, as a spare's lines have it. */
     private static final int HOVER = 0x1AE8B34A;
     private static final int TOGGLE_W = 30, PIN_W = 12;
-    /** The machine count field: a drawer's rate box, "Set" while it has none. */
+    /** A machine count field that shows "Set" when empty. */
     private static final int COUNT_W = 38;
     private static final int INTERNAL_INK = 0xFFD4D4D4;
 
@@ -161,7 +162,7 @@ final class OverviewRail extends ParentWidget<OverviewRail>
         width(this::currentWidth, com.cleanroommc.modularui.widget.sizer.Unit.Measure.PIXEL);
         filterField = new TextFieldWidget()
             .value(new StringValue.Dynamic(() -> filter, s -> filter = s == null ? "" : s))
-            .hintText("Filter resources...")
+            .hintText(StatCollector.translateToLocal("gtnhplanner.ui.overview.filter"))
             .pos(4, FILTER_Y)
             .height(FILTER_H)
             .width(() -> currentWidth() - 8, com.cleanroommc.modularui.widget.sizer.Unit.Measure.PIXEL);
@@ -330,7 +331,7 @@ final class OverviewRail extends ParentWidget<OverviewRail>
 
         // Heading: the title and the fold key.
         Hyb.rect(0, 0, w - 1, HEAD_H, Hyb.seeThrough(0xFF2A2D33, RAIL_FLOOR));
-        Hyb.text("OVERVIEW", 6, 5, Hyb.MUTED);
+        Hyb.text(StatCollector.translateToLocal("gtnhplanner.ui.overview"), 6, 5, Hyb.MUTED);
         final int fx = w - 4 - 14;
         Hyb.bevel(
             fx,
@@ -414,9 +415,39 @@ final class OverviewRail extends ParentWidget<OverviewRail>
     /** The list under the heading and filter, from {@code y}: every section in turn. Returns where it ends. */
     private int list(final BoardSession.Totals t, int y, final int w, final float z, final Hit hover) {
         final Set<String> keys = new HashSet<>();
-        y = resources("INPUTS", t.inputs(), y, w, z, Hyb.SOURCE_INK, "-", "Nothing missing.", hover, keys);
-        y = resources("OUTPUTS", t.outputs(), y, w, z, Hyb.PRODUCT_INK, "+", "Nothing coming out yet.", hover, keys);
-        y = resources("INTERNAL", t.internal(), y, w, z, INTERNAL_INK, "", "Nothing internal.", hover, keys);
+        y = resources(
+            "INPUTS",
+            t.inputs(),
+            y,
+            w,
+            z,
+            Hyb.SOURCE_INK,
+            "-",
+            StatCollector.translateToLocal("gtnhplanner.ui.overview.no_missing"),
+            hover,
+            keys);
+        y = resources(
+            "OUTPUTS",
+            t.outputs(),
+            y,
+            w,
+            z,
+            Hyb.PRODUCT_INK,
+            "+",
+            StatCollector.translateToLocal("gtnhplanner.ui.overview.no_output_yet"),
+            hover,
+            keys);
+        y = resources(
+            "INTERNAL",
+            t.internal(),
+            y,
+            w,
+            z,
+            INTERNAL_INK,
+            "",
+            StatCollector.translateToLocal("gtnhplanner.ui.overview.no_internal"),
+            hover,
+            keys);
         // A folded section keeps its sliders (a bar in hand among them keeps its place).
         for (final BoardSession.SpareLine line : session.spares())
             if (folded.contains(line.importing() ? "INPUTS" : "OUTPUTS")) keys.add(line.key());
@@ -511,7 +542,7 @@ final class OverviewRail extends ParentWidget<OverviewRail>
         GL11.glPushMatrix();
         GL11.glTranslatef(3, 20, 0);
         GL11.glRotatef(90, 0, 0, 1);
-        Hyb.text("OVERVIEW", 0, -9, Hyb.MUTED);
+        Hyb.text(StatCollector.translateToLocal("gtnhplanner.ui.overview"), 0, -9, Hyb.MUTED);
         GL11.glPopMatrix();
         hits.add(new Hit(Kind.FOLD, 0, 0, W_FOLDED, h, null));
         lastHits.clear();
@@ -537,9 +568,11 @@ final class OverviewRail extends ParentWidget<OverviewRail>
         // A small triangle: pointing right when folded, down when open.
         if (isFolded) Hyb.triangle(5, y + 3, 5, y + 9, 8, y + 6, ink);
         else Hyb.triangle(4, y + 4, 10, y + 4, 7, y + 7, ink);
-        Hyb.text(title, 13, y + 2, ink);
+        final String label = StatCollector
+            .translateToLocal("gtnhplanner.ui.overview." + title.toLowerCase(java.util.Locale.ROOT));
+        Hyb.text(label, 13, y + 2, ink);
         final String badge = filter.isBlank() ? Integer.toString(count) : shown + " / " + count;
-        final int tw = Hyb.width(title), bw = Hyb.width(badge) + 6;
+        final int tw = Hyb.width(label), bw = Hyb.width(badge) + 6;
         Hyb.rect(13 + tw + 4, y + 1, bw, 10, 0xFF353942);
         Hyb.text(badge, 13 + tw + 7, y + 2, 0xFFA3A3A3);
         headEnd = 13 + tw + 4 + bw;
@@ -612,7 +645,11 @@ final class OverviewRail extends ParentWidget<OverviewRail>
         if (!folded.contains(title)) unitAtBar(y, w);
         if (folded.contains(title)) return y + GAP;
         if (shown.isEmpty() && groups.isEmpty()) {
-            Hyb.text(kept.isEmpty() ? empty : "No matches.", 8, y + 3, 0xFF6A6C74);
+            Hyb.text(
+                kept.isEmpty() ? empty : StatCollector.translateToLocal("gtnhplanner.ui.overview.no_matches"),
+                8,
+                y + 3,
+                0xFF6A6C74);
             return y + ROW_H + GAP;
         }
         final Fmt.RateUnit unit = session.rateUnit();
@@ -909,7 +946,7 @@ final class OverviewRail extends ParentWidget<OverviewRail>
         return node + (input ? "<" : ">") + index;
     }
 
-    /** A line nothing sets yet: the rule key on Any and a "Set" box, as a port's on the card. */
+    /** Draws the rule and rate controls for a resource with no target. */
     private void lineControls(final BoardSession.TotalLine line, final int y, final int w, final Hit hover) {
         final int bx = w - 6 - BOX_W, rx = bx - 2 - RULE_W, h = 11;
         final boolean hot = hover != null && hover.kind() == Kind.LINE_SET && hover.data() == line;
@@ -929,7 +966,7 @@ final class OverviewRail extends ParentWidget<OverviewRail>
         Hyb.rect(bx, y, BOX_W, h, hot ? Hyb.GOLD : 0xFF5A5E68);
         Hyb.rect(bx + 1, y + 1, BOX_W - 2, h - 2, hot ? 0xFF15171C : 0xFF0F1114);
         Hyb.rect(bx + 1, y + 1, BOX_W - 2, 1, 0xB3000000);
-        Hyb.textCentered("Set", bx + BOX_W / 2f, y + 2, 0xFF6F737C);
+        Hyb.textCentered(StatCollector.translateToLocal("gtnhplanner.ui.set"), bx + BOX_W / 2f, y + 2, 0xFF6F737C);
     }
 
     private String lineEditKey(final BoardSession.TotalLine line) {
@@ -1016,7 +1053,8 @@ final class OverviewRail extends ParentWidget<OverviewRail>
         final Double wheeled = session.wheeledRate(d.drawer.getId());
         final double target = wheeled != null ? wheeled : d.target;
         final boolean empty = wheeled != null ? wheeled <= 0 : d.rule == Drawer.Rule.ANY || d.target <= 0;
-        if (empty) Hyb.textCentered("Set", bx + BOX_W / 2f, y + 2, 0xFF6F737C);
+        if (empty)
+            Hyb.textCentered(StatCollector.translateToLocal("gtnhplanner.ui.set"), bx + BOX_W / 2f, y + 2, 0xFF6F737C);
         else {
             final Fmt.RateUnit unit = session.rateUnit();
             // In the line's own unit, as the number beside it; centred in the box, as on the board.
@@ -1070,7 +1108,8 @@ final class OverviewRail extends ParentWidget<OverviewRail>
             Hyb.KEY_LO,
             0,
             1);
-        final String peak = session.peakPower() ? "Peak" : "Avg";
+        final String peak = session.peakPower() ? StatCollector.translateToLocal("gtnhplanner.ui.overview.peak")
+            : StatCollector.translateToLocal("gtnhplanner.ui.overview.average");
         Hyb.textCentered(peak, px + TOGGLE_W / 2f, y - SECTION_H + 2, Hyb.INK);
         // Ahead of the heading's own hit, which spans the bar: the first hit under the mouse takes the click, and the
         // key's is on top (behind the heading, a click on the key folded the section).
@@ -1087,10 +1126,10 @@ final class OverviewRail extends ParentWidget<OverviewRail>
         if (t.euMade() > 0) {
             // With generators on the board: what they make, and what is left (what the machines use is in the bar).
             final double net = t.euMade() - t.euPerTick();
-            Hyb.text("Made", 8, y + 3, Hyb.MUTED);
+            Hyb.text(StatCollector.translateToLocal("gtnhplanner.ui.overview.made"), 8, y + 3, Hyb.MUTED);
             Hyb.textRight(Fmt.power(t.euMade()) + " EU/t", w - 6, y + 3, 0xFFFCD34D);
             y += ROW_H;
-            Hyb.text("Net", 8, y + 3, Hyb.MUTED);
+            Hyb.text(StatCollector.translateToLocal("gtnhplanner.ui.overview.net"), 8, y + 3, Hyb.MUTED);
             Hyb.textRight(
                 (net >= 0 ? "+" : "-") + Fmt.power(Math.abs(net)) + " EU/t",
                 w - 6,
@@ -1101,7 +1140,8 @@ final class OverviewRail extends ParentWidget<OverviewRail>
         if (groups.isEmpty()) {
             Hyb.text(
                 t.machines()
-                    .isEmpty() ? "No machines yet." : "No matches.",
+                    .isEmpty() ? StatCollector.translateToLocal("gtnhplanner.ui.overview.no_machines")
+                        : StatCollector.translateToLocal("gtnhplanner.ui.overview.no_matches"),
                 8,
                 y + 3,
                 0xFF6A6C74);
@@ -1214,7 +1254,11 @@ final class OverviewRail extends ParentWidget<OverviewRail>
                         fieldX + COUNT_W / 2f,
                         y + 3,
                         Hyb.GOLD);
-                    else Hyb.textCentered("Set", fieldX + COUNT_W / 2f, y + 3, 0xFF6F737C);
+                    else Hyb.textCentered(
+                        StatCollector.translateToLocal("gtnhplanner.ui.set"),
+                        fieldX + COUNT_W / 2f,
+                        y + 3,
+                        0xFF6F737C);
                 }
                 if (card != null) hits.add(new Hit(Kind.COUNT, fieldX, y, fieldX + COUNT_W, y + ROW_H, m));
                 // What it draws, grey beside the tier (the unit dropped when there is no room for it).
@@ -1666,17 +1710,27 @@ final class OverviewRail extends ParentWidget<OverviewRail>
                     return SpareTips.situation(session, line, null, false);
                 }
                 case ROW -> {
+                    return SpareTips.situation(
+                        session,
+                        line,
+                        !choice ? null
+                            : line.importing() ? StatCollector.translateToLocal("gtnhplanner.ui.overview.import_here")
+                                : StatCollector.translateToLocal("gtnhplanner.ui.overview.export_here"),
+                        false)
+                        .action(
+                            com.gtnhplanner.ui.popup.Tip.Input.MIDDLE,
+                            StatCollector.translateToLocal("gtnhplanner.ui.overview.go_to_card"));
+                }
+                case FILL -> {
                     return SpareTips
                         .situation(
                             session,
                             line,
-                            !choice ? null : line.importing() ? "Bring it all in here" : "Ship it all out here",
+                            StatCollector.translateToLocal("gtnhplanner.ui.overview.fill_here"),
                             false)
-                        .action(com.gtnhplanner.ui.popup.Tip.Input.MIDDLE, "Go to its card");
-                }
-                case FILL -> {
-                    return SpareTips.situation(session, line, "Fill the bar to here", false)
-                        .action(com.gtnhplanner.ui.popup.Tip.Input.MIDDLE, "Go to its card");
+                        .action(
+                            com.gtnhplanner.ui.popup.Tip.Input.MIDDLE,
+                            StatCollector.translateToLocal("gtnhplanner.ui.overview.go_to_card"));
                 }
                 default -> {}
             }
@@ -1694,47 +1748,51 @@ final class OverviewRail extends ParentWidget<OverviewRail>
         final String hint = "§7";
         final Fmt.RateUnit unit = session.rateUnit();
         return switch (hit.kind()) {
-            case FOLD -> List.of(isOpen() ? "Fold the overview" : "Open the overview");
+            case FOLD -> List.of(
+                isOpen() ? StatCollector.translateToLocal("gtnhplanner.ui.overview.fold")
+                    : StatCollector.translateToLocal("gtnhplanner.ui.overview.expand"));
             case SCROLLBAR -> null;
             case ADD -> List.of(
-                inputs.contains(hit.data()) ? "Add a source drawer for it" : "Add a product drawer for it",
-                hint + "Connected to every unwired port of it");
-            case SECTION -> List.of(hint + "Click: fold or unfold");
+                inputs.contains(hit.data()) ? StatCollector.translateToLocal("gtnhplanner.ui.overview.source_here")
+                    : StatCollector.translateToLocal("gtnhplanner.ui.overview.product_here"),
+                hint + StatCollector.translateToLocal("gtnhplanner.ui.overview.connect_open_ports"));
+            case SECTION -> List.of(hint + StatCollector.translateToLocal("gtnhplanner.ui.overview.toggle_section"));
             case RESOURCE -> {
                 final BoardSession.TotalLine line = (BoardSession.TotalLine) hit.data();
                 yield List.of(
                     line.label(),
                     hint + Fmt.rate(railAmount(line), unit, line.isFluid()),
-                    hint + "Middle click: go to the cards that make or use it",
-                    hint + "Right-click: find public plans that make it",
-                    hint + "R, U: its recipes and uses in NEI");
+                    hint + StatCollector.translateToLocal("gtnhplanner.ui.overview.resource_cards"),
+                    hint + StatCollector.translateToLocal("gtnhplanner.ui.overview.find_public"),
+                    hint + StatCollector.translateToLocal("gtnhplanner.ui.overview.nei"));
             }
             case RULE -> List.of(
-                "Rule",
-                hint + "Click: choose  Right-click: previous  Middle click: clear",
-                hint + "Wheel: next or previous");
+                StatCollector.translateToLocal("gtnhplanner.ui.drawer.rule"),
+                hint + StatCollector.translateToLocal("gtnhplanner.ui.overview.choose_rule"),
+                hint + StatCollector.translateToLocal("gtnhplanner.ui.overview.step_rule"));
             case RATE -> List.of(
-                "Rate",
-                hint + "Click: type it (2.5k, 1M, 1/3)  Middle click: clear",
-                hint + "Wheel: up or down (Ctrl x10, Shift x100)");
+                StatCollector.translateToLocal("gtnhplanner.ui.overview.rate"),
+                hint + StatCollector.translateToLocal("gtnhplanner.ui.overview.enter_or_clear_rate"),
+                hint + StatCollector.translateToLocal("gtnhplanner.ui.overview.step_rate"));
             case LINE_SET -> {
                 final BoardSession.TotalLine line = (BoardSession.TotalLine) hit.data();
                 final List<OpenPort> open = openPorts(line, inputs.contains(line));
                 final String side = inputs.contains(line) ? "input" : "output";
-                yield open.size() == 1 ? List.of(
-                    "Rate: the plan decides",
-                    hint + "Sets the "
-                        + open.get(0)
-                            .machine()
-                        + "'s "
-                        + side
-                        + ", as on its card",
-                    hint + "Click: type it (2.5k, 1M, 1/3)",
-                    hint + "Wheel: up or down (Ctrl x10, Shift x100)")
+                yield open.size() == 1
+                    ? List.of(
+                        StatCollector.translateToLocal("gtnhplanner.ui.overview.auto_rate"),
+                        hint + "Sets the "
+                            + open.get(0)
+                                .machine()
+                            + "'s "
+                            + side
+                            + ", as on its card",
+                        hint + StatCollector.translateToLocal("gtnhplanner.ui.overview.enter_rate"),
+                        hint + StatCollector.translateToLocal("gtnhplanner.ui.overview.step_rate"))
                     : List.of(
-                        "Rate: the plan decides",
+                        StatCollector.translateToLocal("gtnhplanner.ui.overview.auto_rate"),
                         hint + "Makes a drawer for it, wired to the " + open.size() + " " + side + "s waiting for it",
-                        hint + "Click: type it (2.5k, 1M, 1/3)");
+                        hint + StatCollector.translateToLocal("gtnhplanner.ui.overview.enter_rate"));
             }
             case PORT_RULE, PORT_RATE -> {
                 final PortPin p = (PortPin) hit.data();
@@ -1743,57 +1801,66 @@ final class OverviewRail extends ParentWidget<OverviewRail>
                     ? List.of(
                         "Set on the " + p.machine() + "'s " + side,
                         hint + "The machine runs so this " + side + (p.output() ? " gives" : " takes") + " exactly it",
-                        hint + "Click or middle click: let the plan decide")
+                        hint + StatCollector.translateToLocal("gtnhplanner.ui.overview.clear_rate"))
                     : List.of(
                         "Rate set on the " + p.machine() + "'s " + side,
-                        hint + "Click: type it (2.5k, 1M, 1/3)  Middle click: clear",
-                        hint + "Wheel: up or down (Ctrl x10, Shift x100)");
+                        hint + StatCollector.translateToLocal("gtnhplanner.ui.overview.enter_or_clear_rate"),
+                        hint + StatCollector.translateToLocal("gtnhplanner.ui.overview.step_rate"));
             }
             case PEAK -> List.of(
-                session.peakPower() ? "Peak power: every machine running at once"
-                    : "Average power: machines running only as much as the plan needs");
-            case GROUP -> List.of((String) hit.data(), hint + "Click or middle click: go to its cards one by one");
+                session.peakPower() ? StatCollector.translateToLocal("gtnhplanner.ui.overview.peak_tip")
+                    : StatCollector.translateToLocal("gtnhplanner.ui.overview.avg_tip"));
+            case GROUP -> List
+                .of((String) hit.data(), hint + StatCollector.translateToLocal("gtnhplanner.ui.overview.group_cards"));
             case PIN -> {
                 final com.gtnhplanner.ui.card.RecipeCard card = cardOf(
                     ((BoardSession.MachineLine) hit.data()).nodeId());
                 yield card != null && card.pinnedAnywhere()
-                    ? List.of("Pin", hint + "Click: choose", hint + "Right-click: unpin it everywhere")
-                    : List.of("Pin", hint + "Click: place it in the world, or list it on screen while playing");
+                    ? List.of(
+                        StatCollector.translateToLocal("gtnhplanner.ui.card.pin"),
+                        hint + StatCollector.translateToLocal("gtnhplanner.ui.overview.choose_pin"),
+                        hint + StatCollector.translateToLocal("gtnhplanner.ui.overview.unpin"))
+                    : List.of(
+                        StatCollector.translateToLocal("gtnhplanner.ui.card.pin"),
+                        hint + StatCollector.translateToLocal("gtnhplanner.ui.overview.pin_options"));
             }
             case COUNT -> List.of(
-                crop((BoardSession.MachineLine) hit.data()) ? "Crops planted" : "Machine count",
-                hint + "Click: type a count",
-                hint + "Wheel: one more or fewer (below one lets the plan decide)",
-                hint + "Middle click: let the plan decide");
+                crop((BoardSession.MachineLine) hit.data())
+                    ? StatCollector.translateToLocal("gtnhplanner.ui.card.crops_planted")
+                    : StatCollector.translateToLocal("gtnhplanner.ui.overview.machine_count"),
+                hint + StatCollector.translateToLocal("gtnhplanner.ui.overview.type_count"),
+                hint + StatCollector.translateToLocal("gtnhplanner.ui.overview.step_count"),
+                hint + StatCollector.translateToLocal("gtnhplanner.ui.overview.auto_count_middle"));
             case TIER_CHIP -> {
                 final com.gtnhplanner.ui.card.CardModel card = session
                     .model(((BoardSession.MachineLine) hit.data()).nodeId());
                 yield List.of(
-                    card != null && card.gregtech ? "Voltage tier" : "Tier",
-                    hint + "Click: up  Right-click: down",
-                    hint + "Wheel: up or down");
+                    card != null && card.gregtech ? StatCollector.translateToLocal("gtnhplanner.ui.card.voltage_tier")
+                        : StatCollector.translateToLocal("gtnhplanner.ui.card.tier"),
+                    hint + StatCollector.translateToLocal("gtnhplanner.ui.overview.tier_clicks"),
+                    hint + StatCollector.translateToLocal("gtnhplanner.ui.overview.step_tier"));
             }
             case AMPS_CHIP -> List.of(
-                "Energy hatch amps",
-                hint + "Click: type them  Right-click: one fewer",
-                hint + "Wheel: one more or fewer (Ctrl x10, Shift x4)");
+                StatCollector.translateToLocal("gtnhplanner.ui.card.energy_amps"),
+                hint + StatCollector.translateToLocal("gtnhplanner.ui.overview.amps_clicks"),
+                hint + StatCollector.translateToLocal("gtnhplanner.ui.overview.step_amps"));
             case MACHINE_RULE -> {
                 final BoardSession.MachineLine m = (BoardSession.MachineLine) hit.data();
                 final String set = com.gtnhplanner.ui.card.CardFace.setText(m.set()) + (crop(m) ? " crops" : "");
                 yield switch (m.rule()) {
                     case UP_TO -> List.of(
-                        "Up to",
+                        StatCollector.translateToLocal("gtnhplanner.ui.card.rule_up_to"),
                         hint + "Never more than " + set,
-                        hint + "Click: make it exact",
-                        hint + "Middle click: let the plan decide");
+                        hint + StatCollector.translateToLocal("gtnhplanner.ui.overview.make_exact"),
+                        hint + StatCollector.translateToLocal("gtnhplanner.ui.overview.auto_count_middle"));
                     case EXACT -> List.of(
-                        "Exactly",
+                        StatCollector.translateToLocal("gtnhplanner.ui.card.rule_exact"),
                         hint + "Exactly " + set,
-                        hint + "Click: let the plan decide",
-                        hint + "Middle click: let the plan decide");
+                        hint + StatCollector.translateToLocal("gtnhplanner.ui.overview.auto_count_click"),
+                        hint + StatCollector.translateToLocal("gtnhplanner.ui.overview.auto_count_middle"));
                     case ANY -> List.of(
-                        "Any",
-                        hint + "The plan decides how many",
+                        StatCollector.translateToLocal("gtnhplanner.ui.card.rule_any"),
+                        hint + StatCollector.translateToLocal("gtnhplanner.ui.overview.auto_count"),
                         hint + "Click: up to "
                             + (long) com.gtnhplanner.ui.card.CardFace.ruleCount(0, count(m))
                             + (crop(m) ? " crops" : ""));
@@ -1804,11 +1871,15 @@ final class OverviewRail extends ParentWidget<OverviewRail>
                 final BoardSession.SpareLine line = (BoardSession.SpareLine) hit.data();
                 if (at == null) yield null;
                 yield switch (at.kind()) {
-                    case AUTO -> List.of("Auto", hint + "Click: back to the plan's own pick");
-                    case SPLIT -> List.of("Split", hint + "Click: share it evenly between them");
+                    case AUTO -> List.of(
+                        StatCollector.translateToLocal("gtnhplanner.ui.overview.auto"),
+                        hint + StatCollector.translateToLocal("gtnhplanner.ui.overview.restore_auto"));
+                    case SPLIT -> List.of(
+                        StatCollector.translateToLocal("gtnhplanner.ui.overview.split"),
+                        hint + StatCollector.translateToLocal("gtnhplanner.ui.overview.split_evenly"));
                     // The tip itself is the leftover's story (hoverTip); this says what it waits on.
                     case HEAD, ROW, FILL -> List.of(
-                        "Spare",
+                        StatCollector.translateToLocal("gtnhplanner.ui.overview.spare"),
                         line.key(),
                         at.kind()
                             .name(),
@@ -1842,7 +1913,7 @@ final class OverviewRail extends ParentWidget<OverviewRail>
                     hint + (Double.isNaN(m.steamPerSecond()) ? Fmt.power(m.euPerTick()) + " EU/t "
                         : Fmt.compact(m.steamPerSecond()) + " L/s steam ")
                         + (session.peakPower() ? "peak" : "average"));
-                lines.add(hint + "Click or middle click: go to the card");
+                lines.add(hint + StatCollector.translateToLocal("gtnhplanner.ui.overview.machine_card_tip"));
                 yield lines;
             }
         };

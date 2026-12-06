@@ -7,6 +7,7 @@ import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.StatCollector;
 
 import com.cleanroommc.modularui.api.widget.Interactable;
 import com.cleanroommc.modularui.screen.ModularPanel;
@@ -46,7 +47,8 @@ public final class ScreenshotPanel extends Widget<ScreenshotPanel> implements In
     private static final int WELL = 0xFF0E0F11, CONTROL = 0xFF2A2C31, CONTROL_HOVER = 0xFF33363C,
         CONTROL_PICKED = 0xFF4A4D55, TRACK = 0xFF3A3C42, SWITCH_ON = 0xFF3E8F72, CYAN = 0xFF22D3EE;
 
-    private static final String[] DETAILS = { "Detailed", "Simple" };
+    private static final String[] DETAILS = { "gtnhplanner.ui.screenshot.detailed",
+        "gtnhplanner.ui.screenshot.simple" };
 
     /** What was chosen last, kept while the game runs. */
     private static PlanPicture.Options chosen = new PlanPicture.Options(PlanPicture.Detail.DETAILED, false, false);
@@ -170,7 +172,7 @@ public final class ScreenshotPanel extends Widget<ScreenshotPanel> implements In
         status = null;
         PlanPicture.copy(picture, session.pictureJson(), () -> {
             keeping = false;
-            said("Copied: paste it anywhere", true);
+            said(StatCollector.translateToLocal("gtnhplanner.ui.screenshot.copied"), true);
         }, why -> {
             keeping = false;
             said("Couldn't copy it: " + why, false);
@@ -205,10 +207,11 @@ public final class ScreenshotPanel extends Widget<ScreenshotPanel> implements In
     /** One of the detail's choices. */
     private int[] detailRect(final int i) {
         int w = 1;
-        for (final String n : DETAILS) w += choiceWidth(n) + 1;
+        for (final String n : DETAILS) w += choiceWidth(StatCollector.translateToLocal(n)) + 1;
         int x = right - w + 1;
-        for (int k = 0; k < i; k++) x += choiceWidth(DETAILS[k]) + 1;
-        return new int[] { x, rowY(0) + (ROW - CHOICE_H) / 2 + 1, choiceWidth(DETAILS[i]), CHOICE_H - 2 };
+        for (int k = 0; k < i; k++) x += choiceWidth(StatCollector.translateToLocal(DETAILS[k])) + 1;
+        return new int[] { x, rowY(0) + (ROW - CHOICE_H) / 2 + 1,
+            choiceWidth(StatCollector.translateToLocal(DETAILS[i])), CHOICE_H - 2 };
     }
 
     private int[] saveRect() {
@@ -245,7 +248,7 @@ public final class ScreenshotPanel extends Widget<ScreenshotPanel> implements In
         final boolean hovering = isHovering();
         final int mx = hovering ? mouseX() : -1, my = hovering ? mouseY() : -1;
 
-        Hyb.text("Screenshot", 10, (TITLE - 8) / 2f + 1, Hyb.INK);
+        Hyb.text(StatCollector.translateToLocal("gtnhplanner.ui.screenshot.title"), 10, (TITLE - 8) / 2f + 1, Hyb.INK);
         final int[] close = closeRect();
         final boolean closeHot = in(close, mx, my);
         if (closeHot) Hyb.rect(close[0], close[1], close[2], close[3], CONTROL_HOVER);
@@ -256,7 +259,7 @@ public final class ScreenshotPanel extends Widget<ScreenshotPanel> implements In
 
         // The choices.
         final PlanPicture.Options o = chosen;
-        label(0, "Cards");
+        label(0, StatCollector.translateToLocal("gtnhplanner.ui.settings.cards"));
         Hyb.rect(detailRect(0)[0] - 1, detailRect(0)[1] - 1, right - detailRect(0)[0] + 1, CHOICE_H, CardPaint.EDGE);
         for (int i = 0; i < DETAILS.length; i++) {
             final int[] r = detailRect(i);
@@ -264,13 +267,13 @@ public final class ScreenshotPanel extends Widget<ScreenshotPanel> implements In
                 .ordinal() == i, hot = in(r, mx, my);
             Hyb.rect(r[0], r[1], r[2], r[3], picked ? CONTROL_PICKED : hot ? CONTROL_HOVER : CONTROL);
             Hyb.textCentered(
-                DETAILS[i],
+                StatCollector.translateToLocal(DETAILS[i]),
                 r[0] + r[2] / 2f,
                 r[1] + (r[3] - 8) / 2f + 1,
                 picked || hot ? Hyb.INK : Hyb.MUTED);
         }
-        drawSwitch(1, "Plan name", o.name(), mx, my);
-        drawSwitch(2, "Inputs and outputs", o.flows(), mx, my);
+        drawSwitch(1, StatCollector.translateToLocal("gtnhplanner.ui.tabs.plan_name"), o.name(), mx, my);
+        drawSwitch(2, StatCollector.translateToLocal("gtnhplanner.ui.screenshot.inputs_outputs"), o.flows(), mx, my);
 
         // How big it comes out, and what Save or Copy did.
         final int infoY = rowY(3) + 6;
@@ -285,10 +288,14 @@ public final class ScreenshotPanel extends Widget<ScreenshotPanel> implements In
         final int[] copy = copyRect(), save = saveRect();
         final boolean copyHot = on && in(copy, mx, my), saveHot = on && in(save, mx, my);
         Hyb.bevel(copy[0], copy[1], copy[2], copy[3], copyHot ? Hyb.KEY_HOVER : Hyb.KEY, Hyb.KEY_HI, Hyb.KEY_LO, 0, 1);
-        Hyb.textCentered("Copy", copy[0] + copy[2] / 2f, copy[1] + 5, on ? Hyb.INK : 0xFF5A5C65);
+        Hyb.textCentered(
+            StatCollector.translateToLocal("gtnhplanner.ui.actions.copy"),
+            copy[0] + copy[2] / 2f,
+            copy[1] + 5,
+            on ? Hyb.INK : 0xFF5A5C65);
         Hyb.rect(save[0], save[1], save[2], save[3], !on ? 0xFF1E6B78 : saveHot ? 0xFF38E1F5 : CYAN);
         Hyb.rect(save[0], save[1], save[2], 1, 0x66FFFFFF);
-        final String saveLabel = keeping ? "..." : "Save";
+        final String saveLabel = keeping ? "..." : StatCollector.translateToLocal("gtnhplanner.ui.actions.save");
         com.cleanroommc.modularui.drawable.GuiDraw
             .drawText(saveLabel, save[0] + (save[2] - Hyb.width(saveLabel)) / 2f, save[1] + 5, 1f, 0xFF0B1A1E, false);
     }
@@ -306,9 +313,14 @@ public final class ScreenshotPanel extends Widget<ScreenshotPanel> implements In
             Hyb.texture(PREVIEW, cx - pw / 2f, cy - ph / 2f, pw, ph);
             if (taking != null) Hyb.rect(x + 1, y + 1, wellW - 2, wellH - 2, 0x99000000);
         }
-        if (taking != null) Hyb.textCentered("Taking the picture...", cx, cy - 4, Hyb.INK);
+        if (taking != null)
+            Hyb.textCentered(StatCollector.translateToLocal("gtnhplanner.ui.screenshot.taking"), cx, cy - 4, Hyb.INK);
         else if (problem != null) {
-            Hyb.textCentered("No picture", cx, cy - 10, Hyb.AMBER_INK);
+            Hyb.textCentered(
+                StatCollector.translateToLocal("gtnhplanner.ui.screenshot.no_picture"),
+                cx,
+                cy - 10,
+                Hyb.AMBER_INK);
             Hyb.textCentered(Hyb.fit(problem, wellW - 12), cx, cy + 2, Hyb.MUTED);
         }
     }

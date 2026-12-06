@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.UUID;
 
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.StatCollector;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -42,7 +43,7 @@ public final class DrawerCard extends Widget<DrawerCard> implements Interactable
     /** The row's middle, level with the port a drawer is made for when it is placed beside a card. */
     public static final int ANCHOR_Y = DrawerPaint.BAR + com.gtnhplanner.ui.card.CardLayout.BOX_H / 2;
     /** The rule menu's rows that turn a product into trash, and trash back into a product. */
-    public static final String TO_TRASH = "Void it (trash)", TO_PRODUCT = "Keep it (product)";
+    public static final String TO_TRASH = "gtnhplanner.ui.drawer.void", TO_PRODUCT = "gtnhplanner.ui.drawer.keep";
 
     public enum Part {
         DELETE,
@@ -303,7 +304,7 @@ public final class DrawerCard extends Widget<DrawerCard> implements Interactable
             "×",
             null,
             "",
-            "Voided",
+            StatCollector.translateToLocal("gtnhplanner.ui.drawer.voided"),
             hover == Part.RULE,
             false,
             false,
@@ -354,10 +355,10 @@ public final class DrawerCard extends Widget<DrawerCard> implements Interactable
 
     public static String ruleLabel(final Drawer.Rule rule) {
         return switch (rule) {
-            case ANY -> "~ Any";
-            case AT_LEAST -> "≥ At least";
-            case EXACTLY -> "= Exactly";
-            case AT_MOST -> "≤ At most";
+            case ANY -> "~ " + StatCollector.translateToLocal("gtnhplanner.ui.card.rule_any");
+            case AT_LEAST -> StatCollector.translateToLocal("gtnhplanner.ui.drawer.at_least");
+            case EXACTLY -> "= " + StatCollector.translateToLocal("gtnhplanner.ui.card.rule_exact");
+            case AT_MOST -> StatCollector.translateToLocal("gtnhplanner.ui.drawer.at_most");
         };
     }
 
@@ -385,45 +386,76 @@ public final class DrawerCard extends Widget<DrawerCard> implements Interactable
         final Fmt.RateUnit unit = session.rateUnit();
         final DrawerModel m = model;
         return switch (part) {
-            case DELETE -> com.gtnhplanner.ui.popup.Tip.of("Delete this drawer")
-                .action(com.gtnhplanner.ui.popup.Tip.Input.LEFT, "Delete");
+            case DELETE -> com.gtnhplanner.ui.popup.Tip
+                .of(StatCollector.translateToLocal("gtnhplanner.ui.drawer.delete_tip"))
+                .action(
+                    com.gtnhplanner.ui.popup.Tip.Input.LEFT,
+                    StatCollector.translateToLocal("gtnhplanner.ui.actions.delete"));
             case BAR -> com.gtnhplanner.ui.popup.Tip.of(m.label)
                 .sub(kindName(m.kind))
-                .action(com.gtnhplanner.ui.popup.Tip.Input.DRAG, "Move")
-                .action(com.gtnhplanner.ui.popup.Tip.Input.LEFT, "Select");
-            case RULE -> m.kind == Drawer.Kind.TRASH ? com.gtnhplanner.ui.popup.Tip.of("Trash")
-                .muted("It voids what comes in: it leaves the plan without being one of its outputs.")
-                .action(com.gtnhplanner.ui.popup.Tip.Input.LEFT, "Keep it instead")
-                : com.gtnhplanner.ui.popup.Tip.of("Rule")
+                .action(
+                    com.gtnhplanner.ui.popup.Tip.Input.DRAG,
+                    StatCollector.translateToLocal("gtnhplanner.ui.actions.move"))
+                .action(
+                    com.gtnhplanner.ui.popup.Tip.Input.LEFT,
+                    StatCollector.translateToLocal("gtnhplanner.ui.actions.select"));
+            case RULE -> m.kind == Drawer.Kind.TRASH
+                ? com.gtnhplanner.ui.popup.Tip.of(StatCollector.translateToLocal("gtnhplanner.ui.drawer.trash"))
+                    .muted(StatCollector.translateToLocal("gtnhplanner.ui.drawer.trash_tip"))
+                    .action(
+                        com.gtnhplanner.ui.popup.Tip.Input.LEFT,
+                        StatCollector.translateToLocal("gtnhplanner.ui.drawer.keep_instead"))
+                : com.gtnhplanner.ui.popup.Tip.of(StatCollector.translateToLocal("gtnhplanner.ui.drawer.rule"))
                     .sub(ruleLabel(m.rule))
                     .muted(ruleMeaning(m.kind, m.rule))
-                    .action(com.gtnhplanner.ui.popup.Tip.Input.LEFT, "Pick")
-                    .action(com.gtnhplanner.ui.popup.Tip.Input.WHEEL, "Next")
-                    .action(com.gtnhplanner.ui.popup.Tip.Input.MIDDLE, "Clear");
+                    .action(
+                        com.gtnhplanner.ui.popup.Tip.Input.LEFT,
+                        StatCollector.translateToLocal("gtnhplanner.ui.drawer.pick"))
+                    .action(
+                        com.gtnhplanner.ui.popup.Tip.Input.WHEEL,
+                        StatCollector.translateToLocal("gtnhplanner.ui.drawer.next"))
+                    .action(
+                        com.gtnhplanner.ui.popup.Tip.Input.MIDDLE,
+                        StatCollector.translateToLocal("gtnhplanner.ui.ui_actions.clear"));
             case RATE -> {
-                final com.gtnhplanner.ui.popup.Tip tip = com.gtnhplanner.ui.popup.Tip
-                    .of(m.rule == Drawer.Rule.ANY ? "No rate yet" : "Target rate");
+                final com.gtnhplanner.ui.popup.Tip tip = com.gtnhplanner.ui.popup.Tip.of(
+                    m.rule == Drawer.Rule.ANY ? StatCollector.translateToLocal("gtnhplanner.ui.drawer.no_rate")
+                        : StatCollector.translateToLocal("gtnhplanner.ui.drawer.target_rate"));
                 if (m.rule != Drawer.Rule.ANY) tip.row(ruleLabel(m.rule), m.rate(m.target, unit));
-                if (m.shortfall != null) tip.row("Reaches", m.rate(m.shortfall.reachable(), unit), Hyb.RED_INK);
+                if (m.shortfall != null) tip.row(
+                    StatCollector.translateToLocal("gtnhplanner.ui.drawer.reaches"),
+                    m.rate(m.shortfall.reachable(), unit),
+                    Hyb.RED_INK);
                 yield tip.action(com.gtnhplanner.ui.popup.Tip.Input.LEFT, "Type (2.5k, 1/3)")
                     .action(com.gtnhplanner.ui.popup.Tip.Input.WHEEL, "+1, Ctrl 10, Shift 100")
-                    .action(com.gtnhplanner.ui.popup.Tip.Input.MIDDLE, "Clear");
+                    .action(
+                        com.gtnhplanner.ui.popup.Tip.Input.MIDDLE,
+                        StatCollector.translateToLocal("gtnhplanner.ui.ui_actions.clear"));
             }
             default -> {
                 final com.gtnhplanner.ui.popup.Tip tip = com.gtnhplanner.ui.popup.Tip.of(m.label)
                     .sub(kindName(m.kind))
                     .row(
-                        m.kind == Drawer.Kind.SOURCE ? "Supplies" : m.kind == Drawer.Kind.BUFFER ? "Passes" : "Takes",
+                        m.kind == Drawer.Kind.SOURCE ? StatCollector.translateToLocal("gtnhplanner.ui.drawer.supplies")
+                            : m.kind == Drawer.Kind.BUFFER
+                                ? StatCollector.translateToLocal("gtnhplanner.ui.drawer.passes")
+                                : StatCollector.translateToLocal("gtnhplanner.ui.drawer.takes"),
                         m.rate(m.rate, unit));
-                if (m.kind == Drawer.Kind.BUFFER) tip.muted("Its makers put in what its users take out.");
-                if (!m.linked) tip.note("Unconnected", com.gtnhplanner.ui.popup.Tip.WARN);
+                if (m.kind == Drawer.Kind.BUFFER)
+                    tip.muted(StatCollector.translateToLocal("gtnhplanner.ui.drawer.buffer_tip"));
+                if (!m.linked) tip.note(
+                    StatCollector.translateToLocal("gtnhplanner.ui.drawer.unconnected"),
+                    com.gtnhplanner.ui.popup.Tip.WARN);
                 if (m.shortfall != null) tip.note(
                     "Reaches only " + m.rate(m.shortfall.reachable(), unit)
                         + " of its "
                         + m.rate(m.shortfall.target(), unit)
                         + " target",
                     Hyb.RED_INK);
-                yield tip.action(com.gtnhplanner.ui.popup.Tip.Input.DRAG, "Wire to a card")
+                yield tip
+                    .action(
+                        com.gtnhplanner.ui.popup.Tip.Input.DRAG,
+                        StatCollector.translateToLocal("gtnhplanner.ui.drawer.wire_to_card"))
                     .action(com.gtnhplanner.ui.popup.Tip.Input.KEY, "R, U");
             }
         };
@@ -432,10 +464,10 @@ public final class DrawerCard extends Widget<DrawerCard> implements Interactable
     /** What a rule asks of the plan, in a sentence. */
     private static String ruleMeaning(final Drawer.Kind kind, final Drawer.Rule rule) {
         if (kind == Drawer.Kind.BUFFER) return switch (rule) {
-            case ANY -> "No target: the plan passes whatever its users take.";
-            case AT_LEAST -> "The plan passes at least the rate through it.";
-            case EXACTLY -> "The plan passes exactly the rate through it.";
-            case AT_MOST -> "The plan passes no more than the rate through it.";
+            case ANY -> StatCollector.translateToLocal("gtnhplanner.ui.drawer.buffer_unset");
+            case AT_LEAST -> StatCollector.translateToLocal("gtnhplanner.ui.drawer.buffer_min");
+            case EXACTLY -> StatCollector.translateToLocal("gtnhplanner.ui.drawer.buffer_exact");
+            case AT_MOST -> StatCollector.translateToLocal("gtnhplanner.ui.drawer.buffer_max");
         };
         final String flow = kind == Drawer.Kind.SOURCE ? "draws from it" : "puts in it";
         return switch (rule) {
@@ -448,11 +480,11 @@ public final class DrawerCard extends Widget<DrawerCard> implements Interactable
 
     static String kindName(final Drawer.Kind kind) {
         return switch (kind) {
-            case SOURCE -> "Source";
-            case PRODUCT -> "Product";
-            case BYPRODUCT -> "Product";
-            case TRASH -> "Trash";
-            case BUFFER -> "Buffer";
+            case SOURCE -> StatCollector.translateToLocal("gtnhplanner.ui.drawer.source");
+            case PRODUCT -> StatCollector.translateToLocal("gtnhplanner.ui.drawer.product");
+            case BYPRODUCT -> StatCollector.translateToLocal("gtnhplanner.ui.drawer.product");
+            case TRASH -> StatCollector.translateToLocal("gtnhplanner.ui.drawer.trash");
+            case BUFFER -> StatCollector.translateToLocal("gtnhplanner.ui.drawer.buffer");
         };
     }
 
@@ -503,7 +535,7 @@ public final class DrawerCard extends Widget<DrawerCard> implements Interactable
                     rows.add(
                         new PickList.Entry(
                             null,
-                            "Delete drawer",
+                            StatCollector.translateToLocal("gtnhplanner.ui.drawer.delete"),
                             "",
                             Hyb.RED_INK,
                             false,
@@ -615,7 +647,7 @@ public final class DrawerCard extends Widget<DrawerCard> implements Interactable
         if (model.kind == Drawer.Kind.PRODUCT || model.kind == Drawer.Kind.TRASH) rows.add(
             new PickList.Entry(
                 null,
-                model.kind == Drawer.Kind.TRASH ? TO_PRODUCT : TO_TRASH,
+                StatCollector.translateToLocal(model.kind == Drawer.Kind.TRASH ? TO_PRODUCT : TO_TRASH),
                 "",
                 Hyb.MUTED,
                 false,
@@ -634,7 +666,7 @@ public final class DrawerCard extends Widget<DrawerCard> implements Interactable
             NumberPopup.create(
                 "Rate in " + model.suffix(unit, true) + " (empty: no rule)",
                 "2.5k, 1/3",
-                "Type 2.5k, 1M or 1/3",
+                StatCollector.translateToLocal("gtnhplanner.ui.canvas.rate_example"),
                 current,
                 0,
                 Double.MAX_VALUE,

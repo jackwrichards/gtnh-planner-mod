@@ -7,6 +7,7 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.StatCollector;
 
 import com.gtnhplanner.GtnhPlanner;
 import com.gtnhplanner.data.flowchart.Node;
@@ -197,8 +198,8 @@ final class Film {
             .pause(200)
             .click(peButton)
             .until(PlanMenu.INSTANCE::isOpen, 2000)
-            .hover(Targets.planMenuRow("New plan"), 200)
-            .click(Targets.planMenuRow("New plan"))
+            .hover(Targets.planMenuRow(StatCollector.translateToLocal("gtnhplanner.ui.tabs.new_plan")), 200)
+            .click(Targets.planMenuRow(StatCollector.translateToLocal("gtnhplanner.ui.tabs.new_plan")))
             .until(() -> lcrRow.rect() != null || Targets.board() != null, 2000)
             .when(() -> lcrRow.rect() != null, Steps.seq(Steps.hover(lcrRow, 200), Steps.click(lcrRow)))
             .until(() -> has(PE), 5000)

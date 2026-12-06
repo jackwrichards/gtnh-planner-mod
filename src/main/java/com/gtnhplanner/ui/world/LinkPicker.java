@@ -10,6 +10,7 @@ import net.minecraft.client.gui.GuiIngameMenu;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.MovingObjectPosition;
+import net.minecraft.util.StatCollector;
 import net.minecraftforge.client.event.GuiOpenEvent;
 import net.minecraftforge.client.event.MouseEvent;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
@@ -314,7 +315,7 @@ public final class LinkPicker {
         final int dim = mc.theWorld.provider.dimensionId;
         // One of this card's machines there already: placing it again would count it twice.
         if (moving == null && placed > 0 && WorldLinks.indexOf(node, dim, at[0], at[1], at[2]) >= 0) {
-            WorldView.say("One is placed there already");
+            WorldView.say(StatCollector.translateToLocal("gtnhplanner.ui.world.already_placed"));
             com.gtnhplanner.ui.sound.Sfx.DENY.play();
             return;
         }
@@ -385,17 +386,21 @@ public final class LinkPicker {
         final Minecraft mc = Minecraft.getMinecraft();
         if (mc.currentScreen != null || mc.gameSettings.hideGUI) return;
         final StructureGhosts.Ghost g = ghost();
-        final String title = (moving != null ? "Move " : "Place ") + name
-            + (max > 1 ? ": " + (placed + 1) + " of " + max : "")
+        final String title = (moving != null
+            ? StatCollector.translateToLocalFormatted("gtnhplanner.ui.placement.move", name)
+            : StatCollector.translateToLocalFormatted("gtnhplanner.ui.placement.place", name))
+            + (max > 1 ? StatCollector.translateToLocalFormatted("gtnhplanner.ui.placement.progress", placed + 1, max)
+                : "")
             + (g == null ? "" : "   " + dimensions(g));
-        final String turns = PlannerKeys.label(PlannerKeys.ROTATE) + " turns it";
-        final String how = placed > 0 ? "Click for the next one. " + turns + ". Right-click or Esc to stop here."
-            : "Click a block face to place it there. " + turns
-                + (g != null && g.sized() ? ", " + PlannerKeys.label(PlannerKeys.ZOOM_OUT)
-                    + " "
-                    + PlannerKeys.label(PlannerKeys.ZOOM_IN)
-                    + " sizes it" : "")
-                + ". Right-click or Esc to cancel.";
+        final String rotate = PlannerKeys.label(PlannerKeys.ROTATE);
+        final String how = placed > 0 ? StatCollector.translateToLocalFormatted("gtnhplanner.ui.placement.next", rotate)
+            : g != null && g.sized()
+                ? StatCollector.translateToLocalFormatted(
+                    "gtnhplanner.ui.placement.sized",
+                    rotate,
+                    PlannerKeys.label(PlannerKeys.ZOOM_OUT),
+                    PlannerKeys.label(PlannerKeys.ZOOM_IN))
+                : StatCollector.translateToLocalFormatted("gtnhplanner.ui.placement.first", rotate);
         final int w = Math.max(Hyb.width(title) + 22, Hyb.width(how)) + 12, h = 29;
         final float x = (event.resolution.getScaledWidth() - w) / 2f, y = 6;
         titleAt = new int[] { (int) x - 1, (int) y - 1, w + 2, h + 2 };

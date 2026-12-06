@@ -9,6 +9,7 @@ import java.util.Map;
 import javax.annotation.Nullable;
 
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.StatCollector;
 
 import com.cleanroommc.modularui.api.UpOrDown;
 import com.cleanroommc.modularui.api.widget.Interactable;
@@ -88,6 +89,13 @@ public final class PowerPicker extends ParentWidget<PowerPicker> implements Inte
     private final List<Hit> hits = new ArrayList<>(), lastHits = new ArrayList<>();
     private final Map<String, ItemStack> machineStacks = new HashMap<>();
 
+    private static String groupAndTier(final PowerSource source) {
+        final String group = source.group()
+            .localizedTitle();
+        return source.unlock() == null ? group
+            : StatCollector.translateToLocalFormatted("gtnhplanner.ui.power_picker.unlocks_at", group, source.unlock());
+    }
+
     public PowerPicker(final BoardSession session, final Runnable close) {
         this.session = session;
         this.close = close;
@@ -96,7 +104,7 @@ public final class PowerPicker extends ParentWidget<PowerPicker> implements Inte
             if (!next.equals(query)) scroll = 0;
             query = next;
         }))
-            .hintText("Machine, fuel, or product...");
+            .hintText(StatCollector.translateToLocal("gtnhplanner.ui.power_picker.search"));
         child(searchField);
     }
 
@@ -187,12 +195,23 @@ public final class PowerPicker extends ParentWidget<PowerPicker> implements Inte
     private void drawHeader(final int x, final int y, final int w, final Hit hover) {
         Hyb.rect(x, y + HEAD_H - 2, w, 2, SHEET_EDGE);
         bolt(x + 8, y + 7, AMBER);
-        Hyb.text("NON-RECIPE MACHINES", x + 20, y + 9, Hyb.INK);
+        Hyb.text(StatCollector.translateToLocal("gtnhplanner.ui.power_picker.title"), x + 20, y + 9, Hyb.INK);
         int right = x + w - 6;
         right = closeKey(right, y + 4, hover) - 8;
-        right = key(right, y + 4, tierFilter == null ? "All tiers" : tierFilter, Kind.TIER, hover) - 4;
-        right = key(right, y + 4, groupFilter == null ? "All types" : groupFilter.title, Kind.GROUP, hover) - 8;
-        final int left = x + 20 + Hyb.width("NON-RECIPE MACHINES") + 12;
+        right = key(
+            right,
+            y + 4,
+            tierFilter == null ? StatCollector.translateToLocal("gtnhplanner.ui.power_picker.all_tiers") : tierFilter,
+            Kind.TIER,
+            hover) - 4;
+        right = key(
+            right,
+            y + 4,
+            groupFilter == null ? StatCollector.translateToLocal("gtnhplanner.ui.power_picker.all_types")
+                : groupFilter.localizedTitle(),
+            Kind.GROUP,
+            hover) - 8;
+        final int left = x + 20 + Hyb.width(StatCollector.translateToLocal("gtnhplanner.ui.power_picker.title")) + 12;
         final int fieldW = Math.max(60, Math.min(220, right - left));
         searchField.pos(right - fieldW, y + 5)
             .size(fieldW, 14);
@@ -226,7 +245,10 @@ public final class PowerPicker extends ParentWidget<PowerPicker> implements Inte
                 Hyb.rect(cx, y, colW, TITLE_H, BRASS);
                 final String count = Integer.toString(list.size());
                 Hyb.text(
-                    Hyb.fit(group.title.toUpperCase(Locale.ROOT), colW - 14 - Hyb.width(count)),
+                    Hyb.fit(
+                        group.localizedTitle()
+                            .toUpperCase(Locale.ROOT),
+                        colW - 14 - Hyb.width(count)),
                     cx + 4,
                     y + 3,
                     BRASS_INK);
@@ -243,7 +265,7 @@ public final class PowerPicker extends ParentWidget<PowerPicker> implements Inte
     private int drawResults(final List<PowerSearch.Hit> found, final int x0, final int y0, final int width,
         final float z, final Hit hover) {
         if (found.isEmpty()) {
-            Hyb.text("No machine burns, makes or is named that.", x0, y0 + 4, Hyb.MUTED);
+            Hyb.text(StatCollector.translateToLocal("gtnhplanner.ui.power_picker.no_match"), x0, y0 + 4, Hyb.MUTED);
             return y0 + 16;
         }
         final int cols = columns(width);
@@ -276,16 +298,16 @@ public final class PowerPicker extends ParentWidget<PowerPicker> implements Inte
         final int tx = x + PIC_W + 5, room = w - PIC_W - 8;
         // The name on two lines when it needs them; the badge on the line it leaves room on.
         final List<String> lines = Hyb.font()
-            .listFormattedStringToWidth(source.name(), room);
+            .listFormattedStringToWidth(source.localizedName(), room);
         if (lines.size() == 1 && Hyb.width(lines.get(0)) + 4 + badgeW <= room) {
             Hyb.text(lines.get(0), tx, y + 11, Hyb.INK);
             if (tier != null) badge(tier, x + w - 3 - badgeW, y + 10, badgeW);
         } else {
             Hyb.text(Hyb.fit(lines.get(0), room), tx, y + 5, Hyb.INK);
-            final String rest = lines.size() > 1 ? source.name()
+            final String rest = lines.size() > 1 ? source.localizedName()
                 .substring(
                     Math.min(
-                        source.name()
+                        source.localizedName()
                             .length(),
                         lines.get(0)
                             .length()))
@@ -344,7 +366,7 @@ public final class PowerPicker extends ParentWidget<PowerPicker> implements Inte
         final PowerSource s = hit.source();
         final StructureArt.Art art = StructureArt.forMachine(s.id());
         final List<String> blurb = Hyb.font()
-            .listFormattedStringToWidth(s.blurb(), PREVIEW_W - 12);
+            .listFormattedStringToWidth(s.localizedBlurb(), PREVIEW_W - 12);
         final int h = 6 + PREVIEW_ART + 6 + 10 + 10 + blurb.size() * 9 + (hit.via() != null ? 10 : 0) + 6;
         final int w = getArea().width, areaH = getArea().height;
         int x = row.x1() + 6;
@@ -361,9 +383,9 @@ public final class PowerPicker extends ParentWidget<PowerPicker> implements Inte
             else bolt(x + PREVIEW_W / 2f - 3, y + 6 + PREVIEW_ART / 2f - 5, AMBER);
         }
         int ty = y + 6 + PREVIEW_ART + 6;
-        Hyb.text(Hyb.fit(s.name(), PREVIEW_W - 12), x + 6, ty, Hyb.INK);
+        Hyb.text(Hyb.fit(s.localizedName(), PREVIEW_W - 12), x + 6, ty, Hyb.INK);
         ty += 10;
-        Hyb.text(s.group().title + (s.unlock() != null ? ", unlocks at " + s.unlock() : ""), x + 6, ty, Hyb.MUTED);
+        Hyb.text(groupAndTier(s), x + 6, ty, Hyb.MUTED);
         ty += 10;
         for (final String line : blurb) {
             Hyb.text(line, x + 6, ty, 0xFFB8BAC2);
@@ -438,12 +460,34 @@ public final class PowerPicker extends ParentWidget<PowerPicker> implements Inte
                 if (q.isEmpty() || other.name()
                     .toLowerCase(Locale.ROOT)
                     .contains(q)
+                    || other.localizedName()
+                        .toLowerCase(Locale.ROOT)
+                        .contains(q)
+                    || other.localizedBlurb()
+                        .toLowerCase(Locale.ROOT)
+                        .contains(q)
                     || other.blurb()
                         .toLowerCase(Locale.ROOT)
                         .contains(q))
                     out.add(new PowerSearch.Hit(other, null));
             }
-        for (final PowerSearch.Hit hit : PowerSearch.search(query)) {
+        final List<PowerSearch.Hit> results = new ArrayList<>(PowerSearch.search(query));
+        if (!q.isEmpty()) for (final PowerSource source : PowerRegistry.sources()) {
+            if (!source.localizedName()
+                .toLowerCase(Locale.ROOT)
+                .contains(q)
+                && !source.localizedBlurb()
+                    .toLowerCase(Locale.ROOT)
+                    .contains(q))
+                continue;
+            if (results.stream()
+                .noneMatch(
+                    hit -> hit.source()
+                        .id()
+                        .equals(source.id())))
+                results.add(new PowerSearch.Hit(source, null));
+        }
+        for (final PowerSearch.Hit hit : results) {
             if (groupFilter != null && hit.source()
                 .group() != groupFilter) continue;
             if (tierFilter != null && !tierFilter.equals(
@@ -578,11 +622,18 @@ public final class PowerPicker extends ParentWidget<PowerPicker> implements Inte
 
     private void groupMenu(final Hit at) {
         final List<PickList.Entry> rows = new ArrayList<>();
-        rows.add(new PickList.Entry(null, "All types", "", Hyb.INK, groupFilter == null, () -> filterGroup(null)));
+        rows.add(
+            new PickList.Entry(
+                null,
+                StatCollector.translateToLocal("gtnhplanner.ui.power_picker.all_types"),
+                "",
+                Hyb.INK,
+                groupFilter == null,
+                () -> filterGroup(null)));
         for (final PowerGroup group : PowerGroup.values()) rows.add(
             new PickList.Entry(
                 null,
-                group.title,
+                group.localizedTitle(),
                 Integer.toString(
                     PowerRegistry.inGroup(group)
                         .size()),
@@ -598,7 +649,14 @@ public final class PowerPicker extends ParentWidget<PowerPicker> implements Inte
 
     private void tierMenu(final Hit at) {
         final List<PickList.Entry> rows = new ArrayList<>();
-        rows.add(new PickList.Entry(null, "All tiers", "", Hyb.INK, tierFilter == null, () -> filterTier(null)));
+        rows.add(
+            new PickList.Entry(
+                null,
+                StatCollector.translateToLocal("gtnhplanner.ui.power_picker.all_tiers"),
+                "",
+                Hyb.INK,
+                tierFilter == null,
+                () -> filterTier(null)));
         for (final String tier : TIERS) {
             boolean any = false;
             for (final PowerSource s : PowerRegistry.sources()) any |= tier.equals(s.unlock());
@@ -643,18 +701,19 @@ public final class PowerPicker extends ParentWidget<PowerPicker> implements Inte
             case TILE -> {
                 final PowerSearch.Hit h = (PowerSearch.Hit) hit.data();
                 final PowerSource s = h.source();
-                final Tip tip = Tip.of(s.name())
-                    .sub(s.group().title + (s.unlock() != null ? ", unlocks at " + s.unlock() : ""))
-                    .muted(s.blurb());
+                final Tip tip = Tip.of(s.localizedName())
+                    .sub(groupAndTier(s))
+                    .muted(s.localizedBlurb());
                 if (h.via() != null) tip.row(
                     h.via()
-                        .takes() ? "Takes" : "Makes",
+                        .takes() ? StatCollector.translateToLocal("gtnhplanner.ui.power_picker.takes")
+                            : StatCollector.translateToLocal("gtnhplanner.ui.power_picker.makes"),
                     h.via()
                         .name());
-                yield tip.action(Tip.Input.LEFT, "Add to the plan");
+                yield tip.action(Tip.Input.LEFT, StatCollector.translateToLocal("gtnhplanner.ui.power_picker.add"));
             }
-            case GROUP -> Tip.of("Filter by type");
-            case TIER -> Tip.of("Filter by unlock tier");
+            case GROUP -> Tip.of(StatCollector.translateToLocal("gtnhplanner.ui.power_picker.filter_type"));
+            case TIER -> Tip.of(StatCollector.translateToLocal("gtnhplanner.ui.power_picker.filter_tier"));
             case CLOSE -> Tip.of("Close (Esc)");
             default -> null;
         };

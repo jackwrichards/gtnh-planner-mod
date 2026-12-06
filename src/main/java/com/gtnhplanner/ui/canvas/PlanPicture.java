@@ -24,6 +24,7 @@ import javax.imageio.ImageIO;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.StatCollector;
 import net.minecraftforge.fluids.FluidStack;
 
 import org.lwjgl.BufferUtils;
@@ -123,7 +124,9 @@ public final class PlanPicture {
             } catch (final RuntimeException | OutOfMemoryError e) {
                 GtnhPlanner.LOG.warn("Could not take a picture of the plan", e);
                 job.failed()
-                    .accept(e instanceof OutOfMemoryError ? "The plan is too big for a picture" : reason(e));
+                    .accept(
+                        e instanceof OutOfMemoryError ? StatCollector.translateToLocal("gtnhplanner.ui.picture.too_big")
+                            : reason(e));
                 return;
             }
             job.done()
@@ -145,7 +148,8 @@ public final class PlanPicture {
         while (true) {
             // The names zoomed out are as big on screen at any zoom, so they take more of the board the smaller it is.
             b = canvas.planBounds(zoom);
-            if (b == null) throw new IllegalStateException("There is nothing on the board yet");
+            if (b == null)
+                throw new IllegalStateException(StatCollector.translateToLocal("gtnhplanner.ui.picture.empty"));
             final float worldW = b[2] - b[0] + 2 * MARGIN, worldH = b[3] - b[1] + 2 * MARGIN;
             boardW = (int) Math.ceil(worldW * zoom);
             boardH = (int) Math.ceil(worldH * zoom);
@@ -422,9 +426,18 @@ public final class PlanPicture {
             if (ins != null) {
                 if (name != null) y += GAP;
                 final int panelW = (width - 2 * PAD - GAP) / 2;
-                panel("INPUTS", Hyb.SOURCE_INK, IN_FILL, IN_EDGE, ins, PAD, y, panelW, "Nothing comes in");
                 panel(
-                    "OUTPUTS",
+                    StatCollector.translateToLocal("gtnhplanner.ui.overview.inputs"),
+                    Hyb.SOURCE_INK,
+                    IN_FILL,
+                    IN_EDGE,
+                    ins,
+                    PAD,
+                    y,
+                    panelW,
+                    StatCollector.translateToLocal("gtnhplanner.ui.picture.no_inputs"));
+                panel(
+                    StatCollector.translateToLocal("gtnhplanner.ui.overview.outputs"),
                     Hyb.PRODUCT_INK,
                     OUT_FILL,
                     OUT_EDGE,
@@ -432,7 +445,7 @@ public final class PlanPicture {
                     PAD + panelW + GAP,
                     y,
                     width - 2 * PAD - GAP - panelW,
-                    "Nothing goes out");
+                    StatCollector.translateToLocal("gtnhplanner.ui.picture.no_outputs"));
                 y += panelH;
                 if (name == null) Hyb.text(MARK, width - PAD - Hyb.width(MARK), y + 5, 1f, BRAND, false);
             }

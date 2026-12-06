@@ -10,6 +10,7 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.StatCollector;
 
 import com.cleanroommc.modularui.screen.ModularPanel;
 import com.gtnhplanner.api.PlanAPI;
@@ -93,10 +94,18 @@ public final class TaskActions {
                     () -> taskMenu(session, panel, cards, board, sx, sy)));
         }
         if (!rows.isEmpty()) rows.add(PickList.Entry.rule());
-        rows.add(PickList.Entry.of("New task board", () -> addTo(session, cards, session.addTaskBoard(false), null)));
+        rows.add(
+            PickList.Entry.of(
+                StatCollector.translateToLocal("gtnhplanner.ui.tabs.new_task_board"),
+                () -> addTo(session, cards, session.addTaskBoard(false), null)));
         Popup.open(
             panel,
-            PickList.popup("gtnhplanner_task_boards", "Which task board", rows, rows.size() > 9, 160),
+            PickList.popup(
+                "gtnhplanner_task_boards",
+                StatCollector.translateToLocal("gtnhplanner.ui.task.which_board"),
+                rows,
+                rows.size() > 9,
+                160),
             sx,
             sy);
     }
@@ -105,7 +114,11 @@ public final class TaskActions {
     private static void taskMenu(final BoardSession session, final ModularPanel panel, final List<UUID> cards,
         final Graph board, final int sx, final int sy) {
         final List<PickList.Entry> rows = new ArrayList<>();
-        rows.add(PickList.Entry.adding("New task", "in To do", () -> addTo(session, cards, board, null)));
+        rows.add(
+            PickList.Entry.adding(
+                StatCollector.translateToLocal("gtnhplanner.ui.task.new"),
+                StatCollector.translateToLocal("gtnhplanner.ui.task.in_todo"),
+                () -> addTo(session, cards, board, null)));
         boolean any = false;
         for (final Tasks.Status s : new Tasks.Status[] { Tasks.Status.DOING, Tasks.Status.BLOCKED, Tasks.Status.TODO,
             Tasks.Status.DONE }) {

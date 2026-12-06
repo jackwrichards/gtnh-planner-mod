@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+import net.minecraft.util.StatCollector;
+
 import org.jetbrains.annotations.Nullable;
 
 import com.cleanroommc.modularui.api.UpOrDown;
@@ -29,7 +31,7 @@ public final class SettingsSheet extends Popup {
     /** A section's title: the same for every section, settings or formulas. */
     static final int TITLE = 0xFF8A8D96;
     /** What a machine with nothing to set shows in place of its settings. */
-    static final String NONE = "No settings for this machine.";
+    private static final String NONE = "gtnhplanner.ui.card.no_settings";
     /** At most this many settings in one column; more go in two. */
     private static final int ONE_COLUMN = 7;
 
@@ -129,7 +131,7 @@ public final class SettingsSheet extends Popup {
             final int formulasH = Body.formulasHeight(formulas, fw);
             // A machine with nothing to set (most single blocks): says so beside its working.
             if (controls.isEmpty()) {
-                final int left = Hyb.width(NONE) + 16;
+                final int left = Hyb.width(StatCollector.translateToLocal(NONE)) + 16;
                 return new Sheet(
                     lines,
                     left + 1 + fw,
@@ -251,22 +253,33 @@ public final class SettingsSheet extends Popup {
                 Hyb.rect(divider, HEAD + 2, 1, fy - HEAD - 4, CardPaint.HAIR);
             }
             for (final Line l : sheet.lines) {
-                if (l.control() == null) title(l.heading(), l.x(), l.y(), COL);
+                if (l.control() == null) title(
+                    StatCollector.translateToLocal(
+                        "gtnhplanner.ui.card.section_" + l.heading()
+                            .toLowerCase(java.util.Locale.ROOT)
+                            .replace(' ', '_')),
+                    l.x(),
+                    l.y(),
+                    COL);
                 else row(m, l, l == hot, mx - l.x());
             }
             if (!sheet.formulas.isEmpty()) formulas(sheet.formulas, sheet.formulasX, HEAD, sheet.formulasW);
             if (none) {
                 // Nothing to set: the section says so, and there is nothing to say about setting it.
-                title("Settings", 0, HEAD, sheet.formulasX);
-                Hyb.text(NONE, 8, HEAD + HEADING + 3, Hyb.MUTED);
+                title(StatCollector.translateToLocal("gtnhplanner.ui.settings.title"), 0, HEAD, sheet.formulasX);
+                Hyb.text(StatCollector.translateToLocal(NONE), 8, HEAD + HEADING + 3, Hyb.MUTED);
                 return;
             }
             Hyb.rect(1, fy, sheet.w - 2, 1, CardPaint.HAIR);
             if (sheet.columns == 1) {
-                Hyb.text("Pinned settings show on the card.", 8, fy + 5, 0xFF6E7179);
-                Hyb.text("Click, right-click or scroll to change.", 8, fy + 15, 0xFF6E7179);
+                Hyb.text(StatCollector.translateToLocal("gtnhplanner.ui.card.pinned_settings"), 8, fy + 5, 0xFF6E7179);
+                Hyb.text(
+                    StatCollector.translateToLocal("gtnhplanner.ui.card.settings_controls"),
+                    8,
+                    fy + 15,
+                    0xFF6E7179);
             } else Hyb.text(
-                "Pinned settings show on the card. Click, right-click or scroll to change.",
+                StatCollector.translateToLocal("gtnhplanner.ui.card.pinned_settings_controls"),
                 8,
                 fy + 5,
                 0xFF6E7179);
@@ -329,7 +342,7 @@ public final class SettingsSheet extends Popup {
          */
         private void formulas(final List<com.gtnhplanner.machines.FormulaLine> lines, final int x, final int y,
             final int w) {
-            title("Formulas", x, y, w);
+            title(StatCollector.translateToLocal("gtnhplanner.ui.card.formulas"), x, y, w);
             final int answersW = answersWidth(lines), answerX = x + w - 8 - answersW;
             int ly = y + HEADING;
             for (int i = 0; i < lines.size(); i++) {
